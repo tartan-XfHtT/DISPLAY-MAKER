@@ -163,6 +163,9 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="text-[11px] text-slate-400 mr-1">テーマ:</span>
             <button type="button" data-quick-theme="bizarre" class="quick-theme-btn px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer">スタンド紹介風</button>
+            <button type="button" data-quick-theme="horror" class="quick-theme-btn px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer">ホラゲー風</button>
+            <button type="button" data-quick-theme="pop" class="quick-theme-btn px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer">育成ゲーム風</button>
+            <button type="button" data-quick-theme="hellgate" class="quick-theme-btn px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer">鉄柵ホラー</button>
             <button type="button" data-quick-theme="noir" class="quick-theme-btn px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer">深淵ノワール</button>
             <button type="button" data-quick-theme="crimson" class="quick-theme-btn px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer">紅蓮レトロ</button>
             <button type="button" data-quick-theme="cyber" class="quick-theme-btn px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer">蒼穹HUD</button>
@@ -203,6 +206,22 @@
       <div class="p-4 overflow-y-auto flex-1 space-y-4">
         <!-- TAB 1: Basic & JSON -->
         <div id="panel-basic" class="tab-panel space-y-4">
+          <!-- System Switcher (Auto-detected on JSON paste + Manual switch) -->
+          <div class="bg-[#0a0e16]/80 border border-slate-800/90 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="cpu" class="w-3.5 h-3.5 text-amber-400"></i>
+                対応システム
+              </span>
+              <span id="systemDetectNote" class="text-[10px] text-slate-400">JSON貼付で自動判定・手動切替OK</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-system="coc7" class="system-btn py-1.5 px-2 rounded-lg text-xs font-semibold border transition cursor-pointer">CoC 7版</button>
+              <button type="button" data-system="coc6" class="system-btn py-1.5 px-2 rounded-lg text-xs font-semibold border transition cursor-pointer">CoC 6版</button>
+              <button type="button" data-system="emoklore" class="system-btn py-1.5 px-2 rounded-lg text-xs font-semibold border transition cursor-pointer">エモクロア</button>
+            </div>
+          </div>
+
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label for="jsonInput" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
@@ -228,7 +247,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="inputName" class="block text-xs font-medium text-slate-300 mb-1">探索者名</label>
+              <label id="labelInputName" for="inputName" class="block text-xs font-medium text-slate-300 mb-1">探索者名</label>
               <input id="inputName" type="text" class="w-full rounded-lg bg-[#0a0e16] border border-slate-700/80 focus:border-amber-500/70 focus:outline-none px-3 py-2 text-sm text-slate-100" />
             </div>
             <div>
@@ -239,12 +258,34 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="inputTitle" class="block text-xs font-medium text-slate-300 mb-1">職業・肩書き（任意）</label>
+              <label id="labelInputTitle" for="inputTitle" class="block text-xs font-medium text-slate-300 mb-1">職業・肩書き（任意）</label>
               <input id="inputTitle" type="text" class="w-full rounded-lg bg-[#0a0e16] border border-slate-700/80 focus:border-amber-500/70 focus:outline-none px-3 py-2 text-xs text-slate-100" placeholder="例: 剣道部員 / 私立探偵 / 医師" />
             </div>
             <div>
               <label for="inputSubTag" class="block text-xs font-medium text-slate-300 mb-1">シナリオ名・PL表記（任意）</label>
               <input id="inputSubTag" type="text" class="w-full rounded-lg bg-[#0a0e16] border border-slate-700/80 focus:border-amber-500/70 focus:outline-none px-3 py-2 text-xs text-slate-100" placeholder="例: Call of Cthulhu 7th" />
+            </div>
+          </div>
+
+          <!-- Emoklore Resonance Emotions (auto-shown in Emoklore mode) -->
+          <div id="emokloreEmotionSection" class="hidden bg-fuchsia-950/20 border border-fuchsia-500/30 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-fuchsia-300">共鳴感情（HP/MP欄の下に表示）</span>
+              <span class="text-[10px] text-slate-400">空欄なら枠を非表示</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="inputEmoOmote" class="block text-[10px] text-slate-400 mb-0.5">表</label>
+                <input id="inputEmoOmote" type="text" class="w-full rounded-lg bg-[#0a0e16] border border-slate-700/80 focus:border-fuchsia-400/70 focus:outline-none px-2 py-1.5 text-xs text-slate-100" placeholder="例: 不安(情念)" />
+              </div>
+              <div>
+                <label for="inputEmoUra" class="block text-[10px] text-slate-400 mb-0.5">裏</label>
+                <input id="inputEmoUra" type="text" class="w-full rounded-lg bg-[#0a0e16] border border-slate-700/80 focus:border-fuchsia-400/70 focus:outline-none px-2 py-1.5 text-xs text-slate-100" placeholder="例: 甘え(関係)" />
+              </div>
+              <div>
+                <label for="inputEmoRoots" class="block text-[10px] text-slate-400 mb-0.5">ルーツ</label>
+                <input id="inputEmoRoots" type="text" class="w-full rounded-lg bg-[#0a0e16] border border-slate-700/80 focus:border-fuchsia-400/70 focus:outline-none px-2 py-1.5 text-xs text-slate-100" placeholder="例: 正義(理想)" />
+              </div>
             </div>
           </div>
 
@@ -506,8 +547,9 @@
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-amber-300">透過レーダーチャート</span>
               <select id="selectEdition" class="bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-200 focus:outline-none">
-                <option value="7">CoC 7版 (最大100)</option>
-                <option value="6">CoC 6版 (最大20)</option>
+                <option value="coc7">CoC 7版 (最大100)</option>
+                <option value="coc6">CoC 6版 (最大20)</option>
+                <option value="emoklore">エモクロア (最大6)</option>
               </select>
             </div>
 
@@ -636,7 +678,28 @@
                   <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#f43f5e] to-[#facc15] border border-white/30"></span>
                   <span class="text-xs font-bold">スタンド紹介風（アイキャッチ）</span>
                 </div>
-                <p class="text-[10px] text-slate-400">紫×金×紅・円盤A〜Eランク＆ゴゴゴ擬音・コミック枠</p>
+                <p class="text-[10px] text-slate-400">紫×金×紅・円盤A〜Eランク＆コミック枠</p>
+              </button>
+              <button type="button" data-theme="horror" class="theme-card p-2.5 rounded-xl border text-left transition cursor-pointer col-span-2">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#991b1b] via-[#dc2626] to-[#4ade80] border border-white/30"></span>
+                  <span class="text-xs font-bold text-rose-200">ホラゲー風（SURVIVAL HORROR）</span>
+                </div>
+                <p class="text-[10px] text-slate-400">RECファインダー・VHS走査線・心電図モニター＆FINE/CAUTION演出</p>
+              </button>
+              <button type="button" data-theme="pop" class="theme-card p-2.5 rounded-xl border text-left transition cursor-pointer col-span-2">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#ff4d8d] via-[#fbbf24] to-[#38bdf8] border border-white/40"></span>
+                  <span class="text-xs font-bold text-pink-200">育成ゲーム風（POP TRAINING）</span>
+                </div>
+                <p class="text-[10px] text-slate-400">パステル×キラ星・立体白カード・絶好調バッジのポップUI</p>
+              </button>
+              <button type="button" data-theme="hellgate" class="theme-card p-2.5 rounded-xl border text-left transition cursor-pointer col-span-2">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#450a0a] via-[#94a3b8] to-[#dc2626] border border-white/30"></span>
+                  <span class="text-xs font-bold text-red-300">鉄柵ホラー（ABYSSAL CAGE・新配置）</span>
+                </div>
+                <p class="text-[10px] text-slate-400">中央立ち絵＆下部分割の新レイアウト・有刺鉄線柵・メタル＆血垂れ文字</p>
               </button>
               <button type="button" data-theme="noir" class="theme-card p-2.5 rounded-xl border text-left transition cursor-pointer">
                 <div class="flex items-center gap-2 mb-1">
@@ -817,6 +880,57 @@
     const SAMPLE_JSON = {"kind": "character", "data": {"name": "名無しの探索者 (SAMPLE INVESTIGATOR)", "initiative": 55, "externalUrl": "", "iconUrl": "", "commands": "CC<={SAN} 【正気度ロール】\nCC<=70 【アイデア】\nCC<={幸運} 【幸運】\nCC<=65 【知識】\nCC<=75 【目星】\nCC<=70 【聞き耳】\nCC<=70 【図書館】\nCC<=65 【心理学】\nCC<=60 【説得】\nCC<=55 【回避】\nCC<=55 【隠密】\nCC<=50 【応急手当】\nCC<=45 【オカルト】\nCC<=40 【歴史】\n1d3+0 【ダメージ判定】\nCC<={STR} 【STR】\nCC<={CON} 【CON】\nCC<={POW} 【POW】\nCC<={DEX} 【DEX】\nCC<={APP} 【APP】\nCC<={SIZ} 【SIZ】\nCC<={INT} 【INT】\nCC<={EDU} 【EDU】\n", "status": [{"label": "HP", "value": 11, "max": 11}, {"label": "MP", "value": 13, "max": 13}, {"label": "SAN", "value": 65, "max": 65}, {"label": "幸運", "value": 50, "max": 50}], "params": [{"label": "STR", "value": "50"}, {"label": "CON", "value": "60"}, {"label": "POW", "value": "65"}, {"label": "DEX", "value": "55"}, {"label": "APP", "value": "50"}, {"label": "SIZ", "value": "55"}, {"label": "INT", "value": "70"}, {"label": "EDU", "value": "65"}, {"label": "BLD", "value": "0"}, {"label": "MOV", "value": "8"}]}};
 
     const THEMES = {
+      hellgate: {
+        name: '鉄柵ホラー',
+        bg1: '#050304',
+        bg2: '#16080b',
+        tint: '#140608',
+        glassBg: 'rgba(11, 8, 9, 0.86)',
+        glassBorder: 'rgba(148, 163, 184, 0.42)',
+        textPrimary: '#e2e8f0',
+        textSecondary: '#cbd5e1',
+        textMuted: '#94a3b8',
+        accent: '#b91c1c',
+        subAccent: '#94a3b8',
+        gridLine: 'rgba(185, 28, 28, 0.36)',
+        barBg: 'rgba(148, 163, 184, 0.14)',
+        isLight: false,
+        isCageHorror: true
+      },
+      pop: {
+        name: '育成ゲーム風',
+        bg1: '#fff5fa',
+        bg2: '#e0f2fe',
+        tint: '#fce7f3',
+        glassBg: 'rgba(255, 255, 255, 0.92)',
+        glassBorder: '#ff85b3',
+        textPrimary: '#1e1b4b',
+        textSecondary: '#4c1d95',
+        textMuted: '#7c3aed',
+        accent: '#ff4d8d',
+        subAccent: '#f59e0b',
+        gridLine: 'rgba(255, 77, 141, 0.28)',
+        barBg: 'rgba(30, 27, 75, 0.10)',
+        isLight: true,
+        isPop: true
+      },
+      horror: {
+        name: 'ホラゲー風',
+        bg1: '#040605',
+        bg2: '#0f1613',
+        tint: '#09110d',
+        glassBg: 'rgba(7, 10, 9, 0.80)',
+        glassBorder: 'rgba(185, 28, 28, 0.58)',
+        textPrimary: '#e7e4dc',
+        textSecondary: '#b7b3a4',
+        textMuted: '#788277',
+        accent: '#dc2626',
+        subAccent: '#4ade80',
+        gridLine: 'rgba(185, 28, 28, 0.34)',
+        barBg: 'rgba(255, 255, 255, 0.10)',
+        isLight: false,
+        isHorror: true
+      },
       bizarre: {
         name: 'スタンド紹介風',
         bg1: '#19082b',
@@ -897,6 +1011,80 @@
     };
 
     const RADAR_KEYS = ['STR', 'CON', 'POW', 'DEX', 'APP', 'SIZ', 'INT', 'EDU'];
+    const EMOKLORE_RADAR_KEYS = ['身体', '器用', '精神', '五感', '知力', '魅力', '社会', '運勢'];
+    const SYSTEM_META = {
+      coc7: {
+        label: 'CoC 7版',
+        subTag: 'Call of Cthulhu 7th',
+        nameLabel: '探索者名',
+        titleLabel: '職業・肩書き（任意）',
+        titlePlaceholder: '例: 剣道部員 / 私立探偵 / 医師',
+        skillOverBtn: '50%以上',
+        radarMax: 100,
+        badgeClass: 'inline-flex items-center px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium'
+      },
+      coc6: {
+        label: 'CoC 6版',
+        subTag: 'Call of Cthulhu 6th',
+        nameLabel: '探索者名',
+        titleLabel: '職業・肩書き（任意）',
+        titlePlaceholder: '例: 私立探偵 / 教授 / 作家',
+        skillOverBtn: '50%以上',
+        radarMax: 20,
+        badgeClass: 'inline-flex items-center px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium'
+      },
+      emoklore: {
+        label: 'エモクロア',
+        subTag: 'EMOKLORE TRPG // 共鳴者',
+        nameLabel: '共鳴者名',
+        titleLabel: '職業・肩書き（任意）',
+        titlePlaceholder: '例: 学生 / 探偵 / フリーター',
+        skillOverBtn: '取得技能のみ',
+        radarMax: 6,
+        badgeClass: 'inline-flex items-center px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 font-medium'
+      }
+    };
+    const DEFAULT_SYSTEM_SUBTAGS = new Set([
+      '', 'Call of Cthulhu 7th', 'Call of Cthulhu 6th', 'EMOKLORE TRPG // 共鳴者'
+    ]);
+    function normalizeGameSystem(ed) {
+      if (ed === 'emoklore') return 'emoklore';
+      if (ed === 'coc6' || ed === 6 || ed === '6') return 'coc6';
+      return 'coc7';
+    }
+    function getGameSystem() {
+      return normalizeGameSystem(state.edition);
+    }
+    function getActiveRadarKeys(ed = state.edition) {
+      return normalizeGameSystem(ed) === 'emoklore' ? EMOKLORE_RADAR_KEYS : RADAR_KEYS;
+    }
+    function detectGameSystem(data) {
+      const extUrl = (typeof data.externalUrl === 'string') ? data.externalUrl : '';
+      if (/emoklore/i.test(extUrl)) return 'emoklore';
+      if (/coc6/i.test(extUrl)) return 'coc6';
+      if (/coc7/i.test(extUrl)) return 'coc7';
+
+      const params = Array.isArray(data.params) ? data.params : [];
+      const emoParamHits = params.filter(p => EMOKLORE_RADAR_KEYS.includes(String(p.label || '').trim())).length;
+      if (emoParamHits >= 3) return 'emoklore';
+
+      const cmds = typeof data.commands === 'string' ? data.commands : '';
+      if (/DM<=/i.test(cmds) || cmds.includes('∞共鳴')) return 'emoklore';
+      if (/^CCB<=/mi.test(cmds)) return 'coc6';
+      if (/^CC(?:\([^)]*\))?<=/mi.test(cmds)) return 'coc7';
+
+      const statuses = Array.isArray(data.status) ? data.status : [];
+      if (statuses.some(s => String(s.label || '').trim() === '共鳴')) return 'emoklore';
+
+      const cocVals = params
+        .filter(p => RADAR_KEYS.includes(String(p.label || '').trim().toUpperCase()))
+        .map(p => parseInt(p.value, 10))
+        .filter(n => !isNaN(n));
+      if (cocVals.length > 0) {
+        return Math.max(...cocVals) > 25 ? 'coc7' : 'coc6';
+      }
+      return 'coc7';
+    }
     const EXCLUDED_SKILLS = new Set([
       '正気度ロール', 'アイデア', '幸運', '知識', 'ダメージ判定',
       'STR', 'CON', 'POW', 'DEX', 'APP', 'SIZ', 'INT', 'EDU',
@@ -908,6 +1096,7 @@
       furigana: '',
       title: '探索者 / INVESTIGATOR',
       subTag: 'Call of Cthulhu 7th',
+      resonanceEmotions: { omote: '', ura: '', roots: '' },
       quote: '「――ここに探索者のセリフが入ります」',
       quoteDir: 'vertical', // 'vertical' | 'horizontal'
       quoteX: 0,
@@ -974,6 +1163,10 @@
     const inputFurigana = document.getElementById('inputFurigana');
     const inputTitle = document.getElementById('inputTitle');
     const inputSubTag = document.getElementById('inputSubTag');
+    const emokloreEmotionSection = document.getElementById('emokloreEmotionSection');
+    const inputEmoOmote = document.getElementById('inputEmoOmote');
+    const inputEmoUra = document.getElementById('inputEmoUra');
+    const inputEmoRoots = document.getElementById('inputEmoRoots');
     const inputQuote = document.getElementById('inputQuote');
     const selectEdition = document.getElementById('selectEdition');
     const selectRadarStyle = document.getElementById('selectRadarStyle');
@@ -1116,7 +1309,17 @@
         state.furigana = furigana;
         state.iconUrl = (typeof data.iconUrl === 'string') ? data.iconUrl : '';
 
-        // Parse memo for furigana & occupation/title (e.g. charash.jp format: "ふりがな: ...", "職業: ...")
+        const detectedSys = detectGameSystem(data);
+        state.edition = detectedSys;
+        const sysMeta = SYSTEM_META[detectedSys] || SYSTEM_META.coc7;
+        state.radarMax = sysMeta.radarMax;
+        state.subTag = sysMeta.subTag;
+
+        // Reset sheet-derived fields on every load so previous character data never leaks
+        state.title = '';
+        state.resonanceEmotions = { omote: '', ura: '', roots: '' };
+
+        // Parse memo for furigana, occupation/title, and Emoklore resonance emotions
         if (typeof data.memo === 'string' && data.memo.trim()) {
           const memoLines = data.memo.split(/\r?\n/);
           let memoJob = '';
@@ -1129,13 +1332,23 @@
             if (mJob && !memoJob) {
               memoJob = mJob[1].trim();
             }
+            const mEmo = ml.match(/^\s*共鳴感情[・･]?(表|裏|ルーツ)\s*[:：]\s*(.+?)\s*$/);
+            if (mEmo) {
+              const val = mEmo[2].trim();
+              if (mEmo[1] === '表') state.resonanceEmotions.omote = val;
+              else if (mEmo[1] === '裏') state.resonanceEmotions.ura = val;
+              else if (mEmo[1] === 'ルーツ') state.resonanceEmotions.roots = val;
+            }
           });
           if (memoJob) {
             state.title = memoJob;
           }
         }
 
-        const newStats = { STR: 50, CON: 50, POW: 50, DEX: 50, APP: 50, SIZ: 50, INT: 50, EDU: 50 };
+        const activeKeys = getActiveRadarKeys(detectedSys);
+        const newStats = {};
+        RADAR_KEYS.forEach(k => { newStats[k] = detectedSys === 'coc6' ? 10 : 50; });
+        EMOKLORE_RADAR_KEYS.forEach(k => { newStats[k] = 3; });
         const extra = [];
         const paramLookup = new Map();
         if (Array.isArray(data.params)) {
@@ -1144,26 +1357,18 @@
             const lbl = rawLbl.toUpperCase();
             if (rawLbl) paramLookup.set(rawLbl, String(p.value ?? ''));
             if (lbl) paramLookup.set(lbl, String(p.value ?? ''));
-            if (RADAR_KEYS.includes(lbl)) {
+            if (detectedSys === 'emoklore' && EMOKLORE_RADAR_KEYS.includes(rawLbl)) {
+              const val = parseInt(p.value, 10);
+              newStats[rawLbl] = isNaN(val) ? 0 : val;
+            } else if (detectedSys !== 'emoklore' && RADAR_KEYS.includes(lbl)) {
               const val = parseInt(p.value, 10);
               newStats[lbl] = isNaN(val) ? 0 : val;
-            } else if (lbl) {
-              extra.push({ label: lbl, value: String(p.value ?? '') });
+            } else if (rawLbl) {
+              extra.push({ label: rawLbl, value: String(p.value ?? '') });
             }
           });
         }
         state.stats = newStats;
-
-        const maxStat = Math.max(...RADAR_KEYS.map(k => state.stats[k]));
-        if (maxStat > 25) {
-          state.edition = 7;
-          state.radarMax = 100;
-          state.subTag = 'Call of Cthulhu 7th';
-        } else {
-          state.edition = 6;
-          state.radarMax = 20;
-          state.subTag = 'Call of Cthulhu 6th';
-        }
 
         state.statuses = Array.isArray(data.status)
           ? data.status.map(s => ({
@@ -1204,6 +1409,23 @@
           lines.forEach(line => {
             const trimmed = line.trim();
             if (!trimmed) return;
+            if (detectedSys === 'emoklore') {
+              // Emoklore dice format: e.g. "2DM<=6 〈検索〉" or "1DM<=5 〈＊調査〉"
+              const emoMatch = trimmed.match(/^(\d+)\s*DM<=\s*([0-9+\-\s{}]+?)\s+(.+)$/i);
+              if (emoMatch) {
+                const dice = parseInt(emoMatch[1], 10);
+                const val = evalCommandTarget(emoMatch[2]);
+                const rawRest = emoMatch[3].trim();
+                const sName = extractSkillName(rawRest);
+                if (sName && !sName.includes('∞共鳴') && !isNaN(val) && !isNaN(dice)) {
+                  const prev = skillsMap.get(sName);
+                  if (!prev || prev.dice < dice || (prev.dice === dice && prev.value < val)) {
+                    skillsMap.set(sName, { value: val, dice, isBase: /^[＊*]/.test(sName) });
+                  }
+                }
+              }
+              return;
+            }
             if (!detectedDb && trimmed.includes('ダメージ判定')) {
               const dbMatch = trimmed.match(/([+-]\d+[dD]\d+)/);
               if (dbMatch) detectedDb = dbMatch[1].toUpperCase();
@@ -1216,8 +1438,9 @@
               const sName = extractSkillName(rawRest);
               const isStatCombo = /^(?:\[?(?:STR|CON|POW|DEX|APP|SIZ|INT|EDU)\]?)/i.test(rawRest);
               if (sName && !isStatCombo && !EXCLUDED_SKILLS.has(sName) && !isNaN(val)) {
-                if (!skillsMap.has(sName) || skillsMap.get(sName) < val) {
-                  skillsMap.set(sName, val);
+                const prev = skillsMap.get(sName);
+                if (!prev || prev.value < val) {
+                  skillsMap.set(sName, { value: val, dice: 0, isBase: false });
                 }
               }
             }
@@ -1230,19 +1453,37 @@
         state.extraParams = extra;
 
         const sortedSkills = Array.from(skillsMap.entries())
-          .map(([sName, val], idx) => ({
+          .map(([sName, info], idx) => ({
             id: `sk_${idx}_${sName}`,
             name: sName,
-            value: val,
+            value: info.value,
+            dice: info.dice || 0,
+            isBase: !!info.isBase,
             selected: false
           }))
-          .sort((a, b) => b.value - a.value);
+          .sort((a, b) => {
+            if (detectedSys === 'emoklore') {
+              if (a.isBase !== b.isBase) return a.isBase ? 1 : -1;
+              if ((b.dice || 0) !== (a.dice || 0)) return (b.dice || 0) - (a.dice || 0);
+            }
+            return b.value - a.value;
+          });
 
-        sortedSkills.forEach((sk, idx) => {
-          if (idx < 8 && sk.value >= 30) sk.selected = true;
-        });
-        if (!sortedSkills.some(s => s.selected)) {
-          sortedSkills.slice(0, 8).forEach(s => { s.selected = true; });
+        if (detectedSys === 'emoklore') {
+          let picked = 0;
+          sortedSkills.forEach(sk => {
+            if (picked < 8 && !sk.isBase) { sk.selected = true; picked++; }
+          });
+          if (picked === 0) {
+            sortedSkills.slice(0, 8).forEach(s => { s.selected = true; });
+          }
+        } else {
+          sortedSkills.forEach((sk, idx) => {
+            if (idx < 8 && sk.value >= 30) sk.selected = true;
+          });
+          if (!sortedSkills.some(s => s.selected)) {
+            sortedSkills.slice(0, 8).forEach(s => { s.selected = true; });
+          }
         }
         state.skills = sortedSkills;
 
@@ -1254,7 +1495,7 @@
         const charashMatch = extUrl.match(/^https?:\/\/(?:www\.)?charash\.jp\/view\/([^/?#]+)/i);
 
         if (!silent) {
-          showToast(`「${state.name}」の駒データを読み込みました`);
+          showToast(`【${sysMeta.label}】「${state.name}」の駒データを自動判定して読み込みました`);
           const trimmedIconUrl = (state.iconUrl || '').trim();
           if (trimmedIconUrl && /^(https?:\/\/|data:image\/)/i.test(trimmedIconUrl)) {
             openIconUrlConfirmModal(trimmedIconUrl);
@@ -1282,14 +1523,20 @@
       inputFurigana.value = state.furigana;
       inputTitle.value = state.title;
       inputSubTag.value = state.subTag;
+      if (!state.resonanceEmotions) state.resonanceEmotions = { omote: '', ura: '', roots: '' };
+      if (inputEmoOmote) inputEmoOmote.value = state.resonanceEmotions.omote || '';
+      if (inputEmoUra) inputEmoUra.value = state.resonanceEmotions.ura || '';
+      if (inputEmoRoots) inputEmoRoots.value = state.resonanceEmotions.roots || '';
       inputQuote.value = state.quote;
-      selectEdition.value = String(state.edition);
+      const sys = getGameSystem();
+      state.edition = sys;
+      selectEdition.value = sys;
       selectRadarStyle.value = state.radarStyle;
       selectRadarLayer.value = state.radarLayer;
       rangeRadarFontSize.value = String(state.radarFontSize);
       valRadarFontSize.textContent = `${state.radarFontSize}%`;
       selectRadarFont.value = state.radarFont;
-      editionBadge.textContent = state.edition === 7 ? 'CoC 7版' : 'CoC 6版';
+      updateSystemUI(sys);
       inputAccent.value = state.accent;
       accentHex.textContent = state.accent;
       refreshAllFontSelects();
@@ -1303,6 +1550,57 @@
       updateThemeButtons();
       updateRatioButtons();
       updateQuoteDirButtons();
+    }
+
+    function updateSystemUI(sys) {
+      const meta = SYSTEM_META[sys] || SYSTEM_META.coc7;
+      editionBadge.textContent = meta.label;
+      editionBadge.className = meta.badgeClass;
+      if (selectEdition) selectEdition.value = sys;
+      const lblName = document.getElementById('labelInputName');
+      const lblTitle = document.getElementById('labelInputTitle');
+      const btnOver = document.getElementById('btnSkillOver50');
+      if (lblName) lblName.textContent = meta.nameLabel;
+      if (lblTitle) lblTitle.textContent = meta.titleLabel;
+      if (inputTitle) inputTitle.placeholder = meta.titlePlaceholder;
+      if (btnOver) btnOver.textContent = meta.skillOverBtn;
+      if (emokloreEmotionSection) {
+        emokloreEmotionSection.classList.toggle('hidden', sys !== 'emoklore');
+      }
+      document.querySelectorAll('.system-btn').forEach(btn => {
+        const active = btn.dataset.system === sys;
+        btn.className = 'system-btn py-1.5 px-2 rounded-lg text-xs font-semibold border transition cursor-pointer ' + (
+          active
+            ? (sys === 'emoklore'
+                ? 'bg-fuchsia-500/20 border-fuchsia-400/70 text-fuchsia-200 shadow-sm'
+                : sys === 'coc6'
+                  ? 'bg-sky-500/20 border-sky-400/70 text-sky-200 shadow-sm'
+                  : 'bg-amber-500/20 border-amber-400/70 text-amber-200 shadow-sm')
+            : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+        );
+      });
+    }
+
+    function switchGameSystem(newSys, isManual = true) {
+      const sys = normalizeGameSystem(newSys);
+      const meta = SYSTEM_META[sys] || SYSTEM_META.coc7;
+      state.edition = sys;
+      state.radarMax = meta.radarMax;
+      if (isManual && DEFAULT_SYSTEM_SUBTAGS.has((state.subTag || '').trim())) {
+        state.subTag = meta.subTag;
+        inputSubTag.value = state.subTag;
+      }
+      // Ensure active radar keys exist in state.stats without destroying the other system's stats
+      const keys = getActiveRadarKeys(sys);
+      keys.forEach(k => {
+        if (typeof state.stats[k] !== 'number' || isNaN(state.stats[k])) {
+          state.stats[k] = sys === 'emoklore' ? 3 : (sys === 'coc6' ? 10 : 50);
+        }
+      });
+      updateSystemUI(sys);
+      renderSkillList();
+      renderCard();
+      if (isManual) showToast(`システムを「${meta.label}」に切り替えました`);
     }
 
     function renderStatusEditors() {
@@ -1352,7 +1650,7 @@
             <input type="checkbox" data-sk-id="${escapeHtml(sk.id)}" ${sk.selected ? 'checked' : ''} class="accent-amber-500 rounded shrink-0" />
             <span class="truncate">${escapeHtml(sk.name)}</span>
           </div>
-          <span class="font-mono font-semibold shrink-0 ${sk.value >= 70 ? 'text-amber-400' : 'text-slate-300'}">${sk.value}%</span>
+          <span class="font-mono font-semibold shrink-0 ${(getGameSystem() === 'emoklore' ? (!sk.isBase && ((sk.dice || 1) >= 2 || sk.value >= 6)) : sk.value >= 70) ? 'text-amber-400' : 'text-slate-300'}">${getGameSystem() === 'emoklore' ? `${sk.dice ? sk.dice + 'DM<=' : 'DM<='}${sk.value}` : `${sk.value}%`}</span>
         `;
         skillListContainer.appendChild(row);
       });
@@ -1693,10 +1991,101 @@
         c.restore();
       }
 
+      // Abyssal Cage Horror Background: rusted iron bars behind subject + crimson fog
+      if (theme.isCageHorror) {
+        c.save();
+        const barSpacing = 118;
+        for (let bx = 64; bx < W; bx += barSpacing) {
+          const bGrad = c.createLinearGradient(bx - 5, 0, bx + 5, 0);
+          bGrad.addColorStop(0, 'rgba(10, 8, 9, 0.72)');
+          bGrad.addColorStop(0.35, 'rgba(120, 128, 138, 0.16)');
+          bGrad.addColorStop(0.7, 'rgba(55, 16, 18, 0.28)');
+          bGrad.addColorStop(1, 'rgba(5, 3, 4, 0.8)');
+          c.fillStyle = bGrad;
+          c.fillRect(bx - 5, 0, 10, H);
+        }
+        const mist = c.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.15, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
+        mist.addColorStop(0, 'rgba(127, 29, 29, 0.08)');
+        mist.addColorStop(0.7, 'rgba(69, 10, 10, 0.38)');
+        mist.addColorStop(1, 'rgba(5, 2, 3, 0.88)');
+        c.fillStyle = mist;
+        c.fillRect(0, 0, W, H);
+        c.restore();
+      }
+
+      // Pop Training Game Background: pastel diagonal ribbons, floating bubbles & bright polka dots
+      if (theme.isPop) {
+        c.save();
+        // Diagonal pastel candy ribbons
+        c.save();
+        c.translate(W / 2, H / 2);
+        c.rotate(-Math.PI / 10);
+        const span = Math.max(W, H) * 1.5;
+        c.fillStyle = 'rgba(255, 133, 179, 0.16)';
+        c.fillRect(-span / 2, -H * 0.36, span, 110);
+        c.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        c.fillRect(-span / 2, H * 0.14, span, 130);
+        c.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        c.fillRect(-span / 2, -H * 0.12, span, 44);
+        c.restore();
+
+        // Playful pastel bokeh circles
+        const bubbles = [
+          { x: 0.12, y: 0.18, r: 90, col: 'rgba(255, 133, 179, 0.18)' },
+          { x: 0.88, y: 0.15, r: 120, col: 'rgba(56, 189, 248, 0.16)' },
+          { x: 0.22, y: 0.82, r: 110, col: 'rgba(251, 191, 36, 0.16)' },
+          { x: 0.84, y: 0.78, r: 95, col: 'rgba(167, 139, 250, 0.16)' },
+          { x: 0.52, y: 0.10, r: 65, col: 'rgba(52, 211, 153, 0.14)' }
+        ];
+        bubbles.forEach(b => {
+          c.beginPath();
+          c.arc(W * b.x, H * b.y, b.r, 0, Math.PI * 2);
+          c.fillStyle = b.col;
+          c.fill();
+        });
+
+        // Subtle pastel polka dot pattern on corners
+        c.fillStyle = 'rgba(255, 77, 141, 0.10)';
+        for (let gx = 20; gx < W; gx += 32) {
+          for (let gy = 20; gy < H; gy += 32) {
+            if ((gx + gy) % 64 === 0) {
+              c.beginPath();
+              c.arc(gx, gy, 2.4, 0, Math.PI * 2);
+              c.fill();
+            }
+          }
+        }
+        c.restore();
+      }
+
+      // Horror Game Atmosphere: rusted vertical film scratches & cold eerie fog
+      if (theme.isHorror) {
+        c.save();
+        // Sickly bottom mist
+        const fog = c.createLinearGradient(0, H * 0.55, 0, H);
+        fog.addColorStop(0, 'rgba(12, 22, 16, 0)');
+        fog.addColorStop(1, 'rgba(38, 12, 12, 0.38)');
+        c.fillStyle = fog;
+        c.fillRect(0, H * 0.55, W, H * 0.45);
+
+        // Subtle vertical film scratches
+        const scratchShift = animElapsed !== null ? Math.floor(animElapsed * 12) : 0;
+        for (let sc = 0; sc < 7; sc++) {
+          const sx = ((sc * 239 + scratchShift * 97) % (W - 40)) + 20;
+          c.strokeStyle = sc % 3 === 0 ? 'rgba(220, 38, 38, 0.14)' : 'rgba(220, 225, 210, 0.08)';
+          c.lineWidth = sc % 4 === 0 ? 1.5 : 0.8;
+          c.beginPath();
+          c.moveTo(sx, 0);
+          c.lineTo(sx + ((sc % 2 === 0 ? 1 : -1) * 4), H);
+          c.stroke();
+        }
+        c.restore();
+      }
+
       // Vignette around edges for poster depth
-      const vig = c.createRadialGradient(W * 0.45, H * 0.48, Math.min(W, H) * 0.28, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      const vig = c.createRadialGradient(W * 0.45, H * 0.48, Math.min(W, H) * (theme.isHorror ? 0.20 : 0.28), W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
       vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, theme.isLight ? 'rgba(42, 30, 18, 0.25)' : 'rgba(0, 0, 0, 0.55)');
+      vig.addColorStop(1, theme.isPop ? 'rgba(255, 133, 179, 0.12)' : (theme.isLight ? 'rgba(42, 30, 18, 0.25)' : (theme.isHorror ? 'rgba(0, 0, 0, 0.78)' : 'rgba(0, 0, 0, 0.55)')));
       c.fillStyle = vig;
       c.fillRect(0, 0, W, H);
     }
@@ -1707,8 +2096,16 @@
 
     function getStandRank(val, edition) {
       const n = Number(val);
-      if (n > 100) return 'S';
-      if (edition === 6) {
+      const sys = normalizeGameSystem(edition);
+      if (sys === 'emoklore') {
+        if (n > 6) return 'S';
+        if (n >= 6) return 'A';
+        if (n >= 5) return 'B';
+        if (n >= 4) return 'C';
+        if (n >= 3) return 'D';
+        return 'E';
+      }
+      if (sys === 'coc6') {
         if (n > 20) return 'S';
         if (n >= 16) return 'A';
         if (n >= 13) return 'B';
@@ -1716,6 +2113,7 @@
         if (n >= 7) return 'D';
         return 'E';
       }
+      if (n > 100) return 'S';
       if (n >= 80) return 'A';
       if (n >= 65) return 'B';
       if (n >= 50) return 'C';
@@ -2197,18 +2595,39 @@
         drawMagicCircle(c, x0, y0, rx * 1.06, hexToRgba(accent, 0.24), ry / rx);
       }
 
-      // Dark translucent backing disc (very soft, keeps transparency while ensuring numbers pop over bright legs/clothes)
-      const disc = c.createRadialGradient(x0, y0, 0, x0, y0, rx * 1.05);
-      const discBase = theme.isLight ? '252, 248, 239' : '6, 10, 18';
-      disc.addColorStop(0, `rgba(${discBase}, 0.42)`);
-      disc.addColorStop(0.8, `rgba(${discBase}, 0.24)`);
-      disc.addColorStop(1, `rgba(${discBase}, 0)`);
-      c.fillStyle = disc;
-      c.beginPath();
-      c.ellipse(x0, y0, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2);
-      c.fill();
+      // Backing disc (for Pop theme: high-opacity frosted white card disc so radar & labels stay super legible!)
+      if (theme.isPop) {
+        c.save();
+        c.shadowColor = 'rgba(255, 77, 141, 0.28)';
+        c.shadowBlur = 18;
+        c.shadowOffsetY = 5;
+        const popDisc = c.createRadialGradient(x0, y0, 0, x0, y0, rx * 1.12);
+        popDisc.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        popDisc.addColorStop(0.85, 'rgba(255, 246, 251, 0.93)');
+        popDisc.addColorStop(1, 'rgba(255, 241, 247, 0.88)');
+        c.fillStyle = popDisc;
+        c.beginPath();
+        c.ellipse(x0, y0, rx * 1.12, ry * 1.12, 0, 0, Math.PI * 2);
+        c.fill();
+        c.shadowBlur = 0;
+        c.strokeStyle = 'rgba(255, 133, 179, 0.78)';
+        c.lineWidth = 2.6;
+        c.stroke();
+        c.restore();
+      } else {
+        const disc = c.createRadialGradient(x0, y0, 0, x0, y0, rx * 1.05);
+        const discBase = theme.isLight ? '252, 248, 239' : '6, 10, 18';
+        disc.addColorStop(0, `rgba(${discBase}, 0.42)`);
+        disc.addColorStop(0.8, `rgba(${discBase}, 0.24)`);
+        disc.addColorStop(1, `rgba(${discBase}, 0)`);
+        c.fillStyle = disc;
+        c.beginPath();
+        c.ellipse(x0, y0, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2);
+        c.fill();
+      }
 
-      const count = RADAR_KEYS.length;
+      const activeRadarKeys = getActiveRadarKeys(state.edition);
+      const count = activeRadarKeys.length;
       const isStand = state.standRankMode;
       const rings = isStand ? 5 : 4;
 
@@ -2240,19 +2659,26 @@
           const f = r / rings;
           c.beginPath();
           c.ellipse(x0, y0, rx * f * deployScale, ry * f * deployScale, 0, 0, Math.PI * 2);
-          c.strokeStyle = r === rings ? hexToRgba(ringColor, 0.85) : theme.gridLine;
-          c.lineWidth = r === rings ? 2.2 : 1.2;
+          c.strokeStyle = r === rings ? hexToRgba(ringColor, theme.isPop ? 0.95 : 0.85) : (theme.isPop ? 'rgba(30, 27, 75, 0.24)' : theme.gridLine);
+          c.lineWidth = r === rings ? (theme.isPop ? 2.6 : 2.2) : (theme.isPop ? 1.5 : 1.2);
           c.stroke();
 
           // Small E-A scale letters along the upper-right diagonal
           const mAngle = -Math.PI / 2 + 0.34;
           const mx = x0 + Math.cos(mAngle) * rx * (f - 0.08);
           const my = y0 + Math.sin(mAngle) * ry * (f - 0.08);
-          c.fillStyle = hexToRgba(ringColor, 0.85);
           const ringFScale = (state.radarFontSize || 100) / 100;
           c.font = `800 ${Math.round(13 * Math.max(0.75, Math.min(1.35, ringFScale)))}px ${getRadarFontFamily('label')}`;
           c.textAlign = 'center';
           c.textBaseline = 'middle';
+          if (theme.isPop) {
+            c.lineWidth = 3.5;
+            c.strokeStyle = '#ffffff';
+            c.strokeText(rankMarks[r - 1], mx, my);
+            c.fillStyle = '#db2777';
+          } else {
+            c.fillStyle = hexToRgba(ringColor, 0.85);
+          }
           c.fillText(rankMarks[r - 1], mx, my);
         }
         c.restore();
@@ -2281,17 +2707,18 @@
         c.beginPath();
         c.moveTo(x0, y0);
         c.lineTo(x0 + Math.cos(angle) * rx, y0 + Math.sin(angle) * ry);
-        c.strokeStyle = theme.gridLine;
-        c.lineWidth = 1;
+        c.strokeStyle = theme.isPop ? 'rgba(30, 27, 75, 0.24)' : theme.gridLine;
+        c.lineWidth = theme.isPop ? 1.4 : 1;
         c.stroke();
       }
 
-      // Data polygon (values > maxVal / > 100 break clearly outside the frame!)
-      const maxVal = state.edition === 6 ? 20 : 100;
+      // Data polygon (values > maxVal break clearly outside the frame!)
+      const curSys = getGameSystem();
+      const maxVal = curSys === 'emoklore' ? 6 : (curSys === 'coc6' ? 20 : 100);
       const fScale = (state.radarFontSize || 100) / 100;
       const lblFont = getRadarFontFamily('label');
       const rankFont = getRadarFontFamily('rank');
-      const pts = RADAR_KEYS.map((key, i) => {
+      const pts = activeRadarKeys.map((key, i) => {
         const val = state.stats[key] || 0;
         const exceedsFrame = Number(val) > maxVal;
         const overEffect = state.overLimitEffect && exceedsFrame;
@@ -2396,7 +2823,7 @@
         c.translate(-lx, -ly);
         if (isStand) {
           const rank = getStandRank(p.val, state.edition);
-          const rankColor = p.exceedsFrame ? '#fde047' : (theme.isBizarre ? (theme.subAccent || '#facc15') : accent);
+          const rankColor = p.exceedsFrame ? (theme.isPop ? '#d97706' : '#fde047') : (theme.isBizarre ? (theme.subAccent || '#facc15') : (theme.isPop ? '#db2777' : accent));
 
           // Stat key (STR, CON...)
           const keyPx = Math.round(20 * fScale);
@@ -2456,17 +2883,28 @@
             drawChromaticText(c, String(p.val), lx, ly + 1, '#ffffff', 2.2);
           } else {
             c.shadowColor = theme.isLight ? 'rgba(255,255,255,0.98)' : 'rgba(0,0,0,1)';
-            c.shadowBlur = 12;
+            c.shadowBlur = theme.isPop ? 0 : 12;
+            c.lineJoin = 'round';
 
-            c.fillStyle = p.exceedsFrame ? '#fde047' : accent;
             c.font = `800 ${keyPx}px ${lblFont}`;
             c.textAlign = 'center';
             c.textBaseline = 'bottom';
+            if (theme.isPop) {
+              c.lineWidth = Math.max(4, 6 * fScale);
+              c.strokeStyle = '#ffffff';
+              c.strokeText(p.key, lx, ly - 1);
+            }
+            c.fillStyle = p.exceedsFrame ? (theme.isPop ? '#d97706' : '#fde047') : (theme.isPop ? '#db2777' : accent);
             c.fillText(p.key, lx, ly - 1);
 
-            c.fillStyle = theme.textPrimary;
             c.font = `900 ${valPx}px ${lblFont}`;
             c.textBaseline = 'top';
+            if (theme.isPop) {
+              c.lineWidth = Math.max(5, 7 * fScale);
+              c.strokeStyle = '#ffffff';
+              c.strokeText(String(p.val), lx, ly + 1);
+            }
+            c.fillStyle = theme.textPrimary;
             c.fillText(String(p.val), lx, ly + 1);
           }
         }
@@ -2533,7 +2971,16 @@
       c.shadowBlur = 10;
       c.fillStyle = theme.textPrimary;
 
-      const rotateChars = new Set(['ー', '―', '—', '－', '〜', '～', '（', '）', '(', ')', '「', '」', '『', '』']);
+      // Rotate horizontal glyphs 90deg clockwise for authentic vertical Japanese typesetting in any font
+      const rotateChars = new Set([
+        '…', '‥', 'ー', '―', '—', '－', '‐', '‑', '–', '─', '━', '〜', '～',
+        '（', '）', '(', ')', '「', '」', '『', '』',
+        '【', '】', '［', '］', '[', ']', '〈', '〉', '《', '》', '〔', '〕',
+        '：', ':', '；', ';', '＝', '='
+      ]);
+      const mirrorRotateChars = new Set(['ー', '〜', '～']);
+      const topRightPunct = new Set(['、', '。', '，', '．', ',', '.']);
+      const smallKana = new Set(['っ', 'ゃ', 'ゅ', 'ょ', 'ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ', 'ゎ', 'ッ', 'ャ', 'ュ', 'ョ', 'ァ', 'ィ', 'ゥ', 'ェ', 'ォ', 'ヮ']);
       const qProg = seg(animElapsed, 0.68, 0.85);
       const totalQChars = visibleCols.reduce((acc, s) => acc + s.length, 0);
       const visibleQChars = animElapsed === null ? totalQChars : Math.floor(totalQChars * easeOutCubic(qProg));
@@ -2550,10 +2997,18 @@
             c.save();
             c.translate(cx, cy);
             c.rotate(Math.PI / 2);
-            c.fillText(ch, 0, 0);
+            if (mirrorRotateChars.has(ch)) {
+              c.scale(1, -1);
+            }
+            // Ellipses & dashes look crispest dead-center on the vertical axis
+            const dyFix = (ch === '…' || ch === '‥') ? -fontSize * 0.04 : 0;
+            c.fillText(ch, 0, dyFix);
             c.restore();
-          } else if (ch === '、' || ch === '。') {
-            c.fillText(ch, cx + 8, cy - 8);
+          } else if (topRightPunct.has(ch)) {
+            // Shift horizontal bottom-left punctuation to vertical top-right corner proportionally
+            c.fillText(ch, cx + fontSize * 0.56, cy - fontSize * 0.52);
+          } else if (smallKana.has(ch)) {
+            c.fillText(ch, cx + fontSize * 0.11, cy - fontSize * 0.09);
           } else {
             c.fillText(ch, cx, cy);
           }
@@ -2602,13 +3057,25 @@
       if (state.subTag.trim()) subParts.push(state.subTag.trim().toUpperCase());
       if (state.title.trim()) subParts.push(state.title.trim());
 
+      const alignX = align === 'right' ? x + w : (align === 'center' ? x + w / 2 : x);
       if (subParts.length > 0) {
-        c.fillStyle = accent;
-        c.font = `700 19px ${state.nameFont === 'inherit' ? '"Cinzel", "Noto Sans JP", sans-serif' : getSectionFont('name', 'main')}`;
+        const subText = subParts.join('   //   ');
+        const subFam = state.nameFont === 'inherit' ? '"Cinzel", "Noto Sans JP", sans-serif' : getSectionFont('name', 'main');
+        let subSize = 19;
+        c.font = `700 ${subSize}px ${subFam}`;
+        while (c.measureText(subText).width > w && subSize > 12) {
+          subSize -= 1;
+          c.font = `700 ${subSize}px ${subFam}`;
+        }
         c.textAlign = align;
         c.textBaseline = 'top';
-        c.fillText(subParts.join('   //   '), align === 'right' ? x + w : x, cy);
-        cy += 30;
+        if (theme.isCageHorror) {
+          drawMetalBloodText(c, subText, alignX, cy, subSize, align, animElapsed, 0);
+        } else {
+          c.fillStyle = accent;
+          c.fillText(subText, alignX, cy);
+        }
+        cy += subSize + 11;
       }
 
       // Main Character Name
@@ -2622,7 +3089,7 @@
       }
       c.textAlign = align;
       c.textBaseline = 'top';
-      const nameX = align === 'right' ? x + w : x;
+      const nameX = alignX;
       if (theme.isBizarre) {
         const framedName = `『${displayName}』`;
         while (c.measureText(framedName).width > w && nameSize > 26) {
@@ -2640,6 +3107,31 @@
         c.fillStyle = theme.subAccent || '#facc15';
         c.fillText(framedName, nameX, cy);
         c.restore();
+      } else if (theme.isCageHorror) {
+        drawMetalBloodText(c, displayName, nameX, cy, nameSize, align, animElapsed, 1.0);
+      } else if (theme.isPop) {
+        c.save();
+        c.shadowBlur = 0;
+        c.lineJoin = 'round';
+        c.fillStyle = 'rgba(255, 77, 141, 0.35)';
+        c.fillText(displayName, nameX + 4, cy + 5);
+        c.lineWidth = 10;
+        c.strokeStyle = '#ffffff';
+        c.strokeText(displayName, nameX, cy);
+        c.fillStyle = theme.textPrimary;
+        c.fillText(displayName, nameX, cy);
+        c.restore();
+      } else if (theme.isHorror) {
+        c.save();
+        c.shadowColor = 'rgba(185, 28, 28, 0.75)';
+        c.shadowBlur = 16;
+        c.fillStyle = 'rgba(220, 38, 38, 0.55)';
+        c.fillText(displayName, nameX - 3, cy + 2);
+        c.fillStyle = 'rgba(74, 222, 128, 0.25)';
+        c.fillText(displayName, nameX + 2, cy - 1);
+        c.fillStyle = theme.textPrimary;
+        c.fillText(displayName, nameX, cy);
+        c.restore();
       } else {
         c.fillStyle = theme.textPrimary;
         c.fillText(displayName, nameX, cy);
@@ -2652,7 +3144,7 @@
         c.font = `700 23px ${getSectionFont('name', 'main')}`;
         c.textAlign = align;
         c.textBaseline = 'top';
-        c.fillText(state.furigana.trim(), align === 'right' ? x + w : x, cy);
+        c.fillText(state.furigana.trim(), alignX, cy);
         cy += 34;
       }
 
@@ -2662,6 +3154,10 @@
       if (align === 'right') {
         lineGrad.addColorStop(0, 'rgba(0,0,0,0)');
         lineGrad.addColorStop(1, accent);
+      } else if (align === 'center') {
+        lineGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        lineGrad.addColorStop(0.5, accent);
+        lineGrad.addColorStop(1, 'rgba(0,0,0,0)');
       } else {
         lineGrad.addColorStop(0, accent);
         lineGrad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -2734,6 +3230,90 @@
         c.strokeStyle = theme.glassBorder;
         c.lineWidth = 3;
         c.strokeRect(x, y, w, h);
+      } else if (theme.isCageHorror) {
+        drawIronPlateBox(c, x, y, w, h, true);
+      } else if (theme.isPop) {
+        drawRoundRect(c, x, y + 6, w, h, 20);
+        c.fillStyle = 'rgba(255, 77, 141, 0.32)';
+        c.fill();
+        drawRoundRect(c, x, y, w, h, 20);
+        c.fillStyle = theme.glassBg;
+        c.fill();
+        c.strokeStyle = '#ff85b3';
+        c.lineWidth = 2.6;
+        c.stroke();
+
+        const sanObj = state.statuses.find(s => /SAN/i.test(s.label)) || state.statuses[0];
+        const moodRatio = sanObj && sanObj.max > 0 ? (sanObj.value / sanObj.max) : 1;
+        let moodText = '絶好調 ★';
+        let moodBg = '#ff4d8d';
+        if (moodRatio < 0.35) { moodText = '不調 …'; moodBg = '#6366f1'; }
+        else if (moodRatio < 0.6) { moodText = 'ふつう'; moodBg = '#0ea5e9'; }
+        else if (moodRatio < 0.8) { moodText = '好調 ♪'; moodBg = '#f59e0b'; }
+        c.save();
+        const badgeW = 94, badgeH = 22;
+        drawRoundRect(c, x + w - badgeW - 12, y - 10, badgeW, badgeH, 11);
+        c.fillStyle = moodBg;
+        c.fill();
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 2;
+        c.stroke();
+        c.fillStyle = '#ffffff';
+        c.font = '800 12px "Noto Sans JP", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(moodText, x + w - badgeW / 2 - 12, y + 1.5);
+        c.restore();
+      } else if (theme.isHorror) {
+        c.fillStyle = theme.glassBg;
+        c.fillRect(x, y, w, h);
+        c.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+        c.lineWidth = 1.5;
+        c.strokeRect(x, y, w, h);
+        drawCornerBrackets(c, x - 1, y - 1, w + 2, h + 2, 12, '#dc2626', 2.2);
+
+        // Biohazard-style ECG Heartbeat Monitor behind status numbers
+        const hpObj = state.statuses.find(s => /HP/i.test(s.label)) || state.statuses[0];
+        const hpRatio = hpObj && hpObj.max > 0 ? (hpObj.value / hpObj.max) : 1;
+        const ecgColor = hpRatio > 0.65 ? '#4ade80' : (hpRatio > 0.3 ? '#facc15' : '#ef4444');
+        const condLabel = hpRatio > 0.65 ? 'FINE' : (hpRatio > 0.3 ? 'CAUTION' : 'DANGER');
+        c.save();
+        c.beginPath();
+        c.rect(x + 2, y + 2, w - 4, h - 4);
+        c.clip();
+        // Faint monitor grid
+        c.strokeStyle = hexToRgba(ecgColor, 0.08);
+        c.lineWidth = 1;
+        for (let gx = x; gx < x + w; gx += 22) { c.beginPath(); c.moveTo(gx, y); c.lineTo(gx, y + h); c.stroke(); }
+        for (let gy = y; gy < y + h; gy += 22) { c.beginPath(); c.moveTo(x, gy); c.lineTo(x + w, gy); c.stroke(); }
+        // ECG waveform line
+        const ecgY = y + h * 0.54;
+        const phase = animElapsed !== null ? (animElapsed * 150) % 140 : 0;
+        c.beginPath();
+        for (let px = 0; px <= w; px += 3) {
+          const cycle = ((px + phase) % 140) / 140;
+          let dy = 0;
+          if (cycle > 0.36 && cycle < 0.42) dy = -8;
+          else if (cycle >= 0.42 && cycle < 0.46) dy = 10;
+          else if (cycle >= 0.46 && cycle < 0.51) dy = -34;
+          else if (cycle >= 0.51 && cycle < 0.56) dy = 18;
+          else if (cycle >= 0.56 && cycle < 0.63) dy = -10;
+          if (px === 0) c.moveTo(x + px, ecgY + dy);
+          else c.lineTo(x + px, ecgY + dy);
+        }
+        c.strokeStyle = hexToRgba(ecgColor, 0.34);
+        c.lineWidth = 2.2;
+        c.shadowColor = ecgColor;
+        c.shadowBlur = 8;
+        c.stroke();
+        c.shadowBlur = 0;
+        // Condition stamp (FINE / CAUTION / DANGER)
+        c.font = '800 13px "JetBrains Mono", monospace';
+        c.fillStyle = ecgColor;
+        c.textAlign = 'right';
+        c.textBaseline = 'top';
+        c.fillText(`CONDITION: ${condLabel}`, x + w - 12, y + 6);
+        c.restore();
       } else {
         drawRoundRect(c, x, y, w, h, 14);
         c.fillStyle = theme.glassBg;
@@ -2770,6 +3350,8 @@
           const valStr = String(Math.round(st.value * barP));
           if (stOver) {
             drawChromaticText(c, valStr, cx + pad, y + 36, '#ffffff', 2.0);
+          } else if (theme.isCageHorror) {
+            drawMetalBloodText(c, valStr, cx + pad, y + 36, stacked ? 43 : 46, 'left', animElapsed, 0.38);
           } else {
             c.fillStyle = theme.textPrimary;
             c.fillText(valStr, cx + pad, y + 36);
@@ -2863,6 +3445,116 @@
       c.restore();
     }
 
+    function hasResonanceEmotions() {
+      if (getGameSystem() !== 'emoklore') return false;
+      const e = state.resonanceEmotions;
+      return !!(e && ((e.omote || '').trim() || (e.ura || '').trim() || (e.roots || '').trim()));
+    }
+
+    function drawResonanceEmotionsHUD(c, x, y, w, h, theme, accent) {
+      const e = state.resonanceEmotions || {};
+      const entries = [
+        { tag: '表', val: (e.omote || '').trim() },
+        { tag: '裏', val: (e.ura || '').trim() },
+        { tag: 'ルーツ', val: (e.roots || '').trim() }
+      ].filter(item => item.val);
+      if (entries.length === 0) return;
+
+      const eP = easeOutExpo(seg(animElapsed, 1.28, 0.62));
+      if (eP <= 0) return;
+
+      c.save();
+      c.globalAlpha *= clamp01(eP * 1.4);
+      c.translate((1 - eP) * 48, 0);
+
+      // Theme-consistent frame
+      if (theme.isBizarre) {
+        c.fillStyle = '#09020f';
+        c.fillRect(x + 7, y + 7, w, h);
+        c.fillStyle = theme.glassBg;
+        c.fillRect(x, y, w, h);
+        c.strokeStyle = theme.glassBorder;
+        c.lineWidth = 3;
+        c.strokeRect(x, y, w, h);
+      } else if (theme.isCageHorror) {
+        drawIronPlateBox(c, x, y, w, h, false);
+      } else if (theme.isPop) {
+        drawRoundRect(c, x, y + 5, w, h, 18);
+        c.fillStyle = 'rgba(192, 132, 252, 0.30)';
+        c.fill();
+        drawRoundRect(c, x, y, w, h, 18);
+        c.fillStyle = theme.glassBg;
+        c.fill();
+        c.strokeStyle = '#c084fc';
+        c.lineWidth = 2.4;
+        c.stroke();
+      } else if (theme.isHorror) {
+        c.fillStyle = theme.glassBg;
+        c.fillRect(x, y, w, h);
+        c.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+        c.lineWidth = 1.5;
+        c.strokeRect(x, y, w, h);
+        drawCornerBrackets(c, x - 1, y - 1, w + 2, h + 2, 10, '#dc2626', 2);
+      } else {
+        drawRoundRect(c, x, y, w, h, 14);
+        c.fillStyle = theme.glassBg;
+        c.fill();
+        c.strokeStyle = theme.glassBorder;
+        c.lineWidth = 1.2;
+        c.stroke();
+      }
+
+      // Header strip label
+      c.fillStyle = accent;
+      c.font = `800 12px "Inter", "Noto Sans JP", sans-serif`;
+      c.textAlign = 'left';
+      c.textBaseline = 'top';
+      c.fillText('RESONANCE EMOTIONS // 共鳴感情', x + 16, y + 8);
+
+      // 3-column layout for 表 / 裏 / ルーツ
+      const padX = 14;
+      const innerW = w - padX * 2;
+      const colW = innerW / entries.length;
+      const mainFontFam = getSectionFont('skill', 'main');
+
+      entries.forEach((item, idx) => {
+        const cx = x + padX + idx * colW;
+        const cellPad = 8;
+        const maxTextW = colW - cellPad * 2;
+
+        // Vertical divider between columns
+        if (idx > 0) {
+          c.strokeStyle = theme.gridLine;
+          c.lineWidth = 1;
+          c.beginPath();
+          c.moveTo(cx, y + 26);
+          c.lineTo(cx, y + h - 10);
+          c.stroke();
+        }
+
+        // Tag pill (表 / 裏 / ルーツ)
+        c.fillStyle = theme.textSecondary;
+        c.font = `800 12px "Noto Sans JP", sans-serif`;
+        c.textAlign = 'left';
+        c.textBaseline = 'top';
+        c.fillText(item.tag, cx + cellPad, y + 26);
+
+        // Emotion value (auto-shrink so it never overflows column!)
+        let fontSize = h >= 80 ? 20 : 18;
+        c.font = `800 ${fontSize}px ${mainFontFam}`;
+        while (c.measureText(item.val).width > maxTextW && fontSize > 11) {
+          fontSize -= 1;
+          c.font = `800 ${fontSize}px ${mainFontFam}`;
+        }
+        c.fillStyle = theme.textPrimary;
+        c.textAlign = 'left';
+        c.textBaseline = 'top';
+        c.fillText(item.val, cx + cellPad, y + 44);
+      });
+
+      c.restore();
+    }
+
     function drawSkillsHUD(c, x, y, w, h, theme, accent) {
       const kPanelP = easeOutExpo(seg(animElapsed, 1.40, 0.60));
       if (kPanelP <= 0) return;
@@ -2877,6 +3569,25 @@
         c.strokeStyle = theme.glassBorder;
         c.lineWidth = 3;
         c.strokeRect(x, y, w, h);
+      } else if (theme.isCageHorror) {
+        drawBarbedWireFenceBox(c, x, y, w, h);
+      } else if (theme.isPop) {
+        drawRoundRect(c, x, y + 6, w, h, 20);
+        c.fillStyle = 'rgba(56, 189, 248, 0.30)';
+        c.fill();
+        drawRoundRect(c, x, y, w, h, 20);
+        c.fillStyle = theme.glassBg;
+        c.fill();
+        c.strokeStyle = '#7dd3fc';
+        c.lineWidth = 2.6;
+        c.stroke();
+      } else if (theme.isHorror) {
+        c.fillStyle = theme.glassBg;
+        c.fillRect(x, y, w, h);
+        c.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+        c.lineWidth = 1.5;
+        c.strokeRect(x, y, w, h);
+        drawCornerBrackets(c, x - 1, y - 1, w + 2, h + 2, 12, '#dc2626', 2.2);
       } else {
         drawRoundRect(c, x, y, w, h, 14);
         c.fillStyle = theme.glassBg;
@@ -2886,11 +3597,21 @@
         c.stroke();
       }
 
-      c.fillStyle = accent;
-      c.font = `700 20px "Cinzel", "Inter", sans-serif`;
+      c.font = theme.isHorror ? `800 18px "JetBrains Mono", monospace` : `800 20px "Cinzel", "Inter", sans-serif`;
       c.textAlign = 'left';
       c.textBaseline = 'top';
-      c.fillText('PROFICIENCY / SKILLS', x + 22, y + 15);
+      const isEmoSys = getGameSystem() === 'emoklore';
+      if (theme.isCageHorror) {
+        drawMetalBloodText(c, isEmoSys ? 'IRON CAGE // RESONANCE' : 'IRON CAGE // SKILLS', x + 22, y + 14, 20, 'left', animElapsed, 0.32);
+      } else {
+        c.fillStyle = accent;
+        c.fillText(
+          theme.isHorror
+            ? (isEmoSys ? 'SUBJECT RECORD // EMOKLORE' : 'SUBJECT RECORD // SKILLS')
+            : (theme.isPop ? (isEmoSys ? '★ SKILL / 共鳴技能' : '★ SKILL / パラメータ') : (isEmoSys ? 'RESONANCE / SKILLS' : 'PROFICIENCY / SKILLS')),
+          x + 22, y + 15
+        );
+      }
 
       const selected = state.skills.filter(s => s.selected);
       c.fillStyle = theme.textSecondary;
@@ -2923,6 +3644,30 @@
       const isUltra = rowH < 36;
 
       const THEME_SKILL_TIER_PALETTES = {
+        // hellgate (base: blood iron #b91c1c) -> Molten Hellfire Gold -> Cold Steel Cyan -> Venom Lime -> Cursed Violet-White
+        hellgate: [
+          null,
+          { c0: '#9a3412', c1: '#f97316', c2: '#fde047', glow: 'rgba(249, 115, 22, 0.95)', badge: '#ea580c', spark: '#fef08a' },
+          { c0: '#155e75', c1: '#06b6d4', c2: '#e0f2fe', glow: 'rgba(34, 211, 238, 0.95)', badge: '#0891b2', spark: '#bae6fd' },
+          { c0: '#14532d', c1: '#22c55e', c2: '#bef264', glow: 'rgba(74, 222, 128, 0.95)', badge: '#16a34a', spark: '#d9f99d' },
+          { c0: '#701a75', c1: '#e879f9', c2: '#ffffff', glow: 'rgba(232, 121, 249, 0.95)', badge: '#a21caf', spark: '#ffffff' }
+        ],
+        // pop (base: candy pink #ff4d8d) -> Sunny SSR Gold -> Sky-Mint -> Berry Violet -> Rainbow Prism
+        pop: [
+          null,
+          { c0: '#ea580c', c1: '#f59e0b', c2: '#fde047', glow: 'rgba(245, 158, 11, 0.75)', badge: '#f59e0b', spark: '#fef08a' },
+          { c0: '#0284c7', c1: '#38bdf8', c2: '#5eead4', glow: 'rgba(56, 189, 248, 0.75)', badge: '#0284c7', spark: '#bae6fd' },
+          { c0: '#7c3aed', c1: '#a855f7', c2: '#f0abfc', glow: 'rgba(168, 85, 247, 0.75)', badge: '#7c3aed', spark: '#e9d5ff' },
+          { c0: '#059669', c1: '#10b981', c2: '#fde047', glow: 'rgba(16, 185, 129, 0.75)', badge: '#059669', spark: '#a7f3d0' }
+        ],
+        // horror (base: blood crimson #dc2626) -> Toxic Phosphor Green -> Spectral Cyan -> Rusted Amber -> Static Violet
+        horror: [
+          null,
+          { c0: '#14532d', c1: '#22c55e', c2: '#bef264', glow: 'rgba(74, 222, 128, 0.9)', badge: '#16a34a', spark: '#bbf7d0' },
+          { c0: '#0e7490', c1: '#06b6d4', c2: '#cffafe', glow: 'rgba(34, 211, 238, 0.9)', badge: '#0891b2', spark: '#a5f3fc' },
+          { c0: '#92400e', c1: '#f59e0b', c2: '#fef08a', glow: 'rgba(245, 158, 11, 0.9)', badge: '#d97706', spark: '#fde68a' },
+          { c0: '#581c87', c1: '#a855f7', c2: '#ffffff', glow: 'rgba(192, 132, 252, 0.9)', badge: '#7c3aed', spark: '#f3e8ff' }
+        ],
         // bizarre (base: crimson/rose #f43f5e) -> Cyan -> Lime/Emerald -> Solar Gold -> Astral Violet
         bizarre: [
           null,
@@ -3028,13 +3773,14 @@
         const skP = 1 - Math.pow(1 - rawT, 2);
         const currentVal = animElapsed === null ? sk.value : sk.value * skP;
 
-        // Detect active "ガシャン" mechanical slam impact when crossing 100, 200, 300... during animation
+        const skillCap = isEmoSys ? 10 : 100;
+        // Detect active "ガシャン" mechanical slam impact when crossing cap multiples during animation
         let slamAge = null;
         let slamTier = 0;
-        if (animElapsed !== null && state.overLimitEffect && sk.value > 100) {
-          const maxK = Math.floor((sk.value - 0.0001) / 100);
+        if (animElapsed !== null && state.overLimitEffect && sk.value > skillCap) {
+          const maxK = Math.floor((sk.value - 0.0001) / skillCap);
           for (let k = 1; k <= maxK; k++) {
-            const targetFrac = (k * 100) / sk.value;
+            const targetFrac = (k * skillCap) / sk.value;
             if (targetFrac >= 1) continue;
             const crossRawT = 1 - Math.sqrt(Math.max(0, 1 - targetFrac));
             const crossTime = startT + dur * crossRawT;
@@ -3051,18 +3797,20 @@
         let sx = x + padX + col * (colW + colGap);
         let sy = topY + row * rowH;
 
-        // Mechanical recoil jolt ("ガシャン") on the row when locking into a new 100s tier
+        // Mechanical recoil jolt ("ガシャン") on the row when locking into a new tier
         if (slamAge !== null) {
           const decay = Math.pow(1 - slamAge, 1.8);
           sx += Math.cos(slamAge * Math.PI * 5) * decay * 4.5;
           sy += Math.sin(slamAge * Math.PI * 6) * decay * 5.0;
         }
 
-        const isHigh = sk.value >= 75;
+        const isHigh = isEmoSys ? ((sk.dice || 1) >= 2 || sk.value >= 7) : (sk.value >= 75);
         const nameSize = isUltra ? 16 : (isCompact ? 20 : (cols === 2 ? 23 : 28));
-        const valSize = isUltra ? 17 : (isCompact ? 21 : (cols === 2 ? 24 : 30));
-        const activeTier = currentVal > 100 ? Math.floor((currentVal - 0.0001) / 100) : 0;
-        const skOver = state.overLimitEffect && currentVal >= 100;
+        const valSize = isEmoSys
+          ? (isUltra ? 15 : (isCompact ? 18 : (cols === 2 ? 20 : 24)))
+          : (isUltra ? 17 : (isCompact ? 21 : (cols === 2 ? 24 : 30)));
+        const activeTier = currentVal > skillCap ? Math.floor((currentVal - 0.0001) / skillCap) : 0;
+        const skOver = state.overLimitEffect && (isEmoSys ? currentVal > skillCap : currentVal >= skillCap);
 
         const skillFontFam = getSectionFont('skill', 'main');
         const skillValFontFam = state.skillFont === 'inherit' ? '"Inter", sans-serif' : skillFontFam;
@@ -3070,7 +3818,7 @@
         c.textAlign = 'left';
         c.textBaseline = 'top';
         let label = sk.name;
-        const extraReserve = skOver ? (isUltra ? 30 : 46) : 0;
+        const extraReserve = (skOver ? (isUltra ? 30 : 46) : 0) + (isEmoSys ? (isUltra ? 26 : 40) : 0);
         const maxLabelW = colW - (isUltra ? 54 : (cols === 2 ? 72 : 94)) - extraReserve;
         while (c.measureText(label).width > maxLabelW && label.length > 2) {
           label = label.slice(0, -1);
@@ -3083,7 +3831,9 @@
           c.fillText(label, sx, sy + 1);
         }
 
-        const dispVal = `${Math.round(currentVal)}%`;
+        const dispVal = isEmoSys
+          ? `${sk.dice ? sk.dice + 'DM<=' : 'DM<='}${Math.round(currentVal)}`
+          : `${Math.round(currentVal)}%`;
         c.save();
         if (slamAge !== null) {
           const popS = 1 + Math.pow(1 - slamAge, 2) * 0.28;
@@ -3127,13 +3877,13 @@
         c.fillStyle = theme.barBg;
         c.fill();
 
-        if (currentVal <= 100) {
-          const ratio = Math.max(0.02, Math.min(1, currentVal / 100));
+        if (currentVal <= skillCap) {
+          const ratio = Math.max(0.02, Math.min(1, currentVal / skillCap));
           drawSkillTierFill(c, sx, barY, colW * ratio, barH, 3, 0, isHigh);
         } else {
           // Multi-tier stacked bar: previous tier fills 100% underneath, new tier overwrites from left!
-          const curTier = Math.floor((currentVal - 0.0001) / 100);
-          const remRatio = Math.max(0.02, Math.min(1, (currentVal - curTier * 100) / 100));
+          const curTier = Math.floor((currentVal - 0.0001) / skillCap);
+          const remRatio = Math.max(0.02, Math.min(1, (currentVal - curTier * skillCap) / skillCap));
           drawSkillTierFill(c, sx, barY, colW, barH, 3, curTier - 1, true);
           drawSkillTierFill(c, sx, barY, colW * remRatio, barH, 3, curTier, true);
         }
@@ -3221,7 +3971,37 @@
       // Layout geometry per ratio (Radar Chart positioned at full-body portrait's feet)
       let portraitX, portraitFootY, portraitTargetH, radarCX, radarCY, radarBaseR, vQuoteX;
 
-      if (state.ratio === '4:5') {
+      if (theme.isCageHorror) {
+        // Dramatically restructured Horror Poster / Cage Layout!
+        if (state.ratio === '4:5') {
+          // Center looming portrait + top centered metal-blood banner + bottom-left HUD + bottom-right radar!
+          portraitX = W * 0.50;
+          portraitFootY = H - 140;
+          portraitTargetH = H * 0.84;
+          radarCX = W - 265;
+          radarCY = H - 245;
+          radarBaseR = 132;
+          vQuoteX = W - 86;
+        } else if (state.ratio === '16:9') {
+          // Flipped mirror layout: portrait & radar on RIGHT, HUD on LEFT!
+          portraitX = W * 0.74;
+          portraitFootY = H - 24;
+          portraitTargetH = H * 0.92;
+          radarCX = W * 0.74;
+          radarCY = H - 205;
+          radarBaseR = 145;
+          vQuoteX = W - 84;
+        } else {
+          // Square: portrait on RIGHT, HUD on LEFT, radar bottom-right
+          portraitX = W * 0.71;
+          portraitFootY = H - 26;
+          portraitTargetH = H * 0.89;
+          radarCX = W * 0.71;
+          radarCY = H - 220;
+          radarBaseR = 138;
+          vQuoteX = W - 82;
+        }
+      } else if (state.ratio === '4:5') {
         // SNS Portrait Display (1080x1350) - Default
         portraitX = 295;
         portraitFootY = H - 28;
@@ -3256,21 +4036,64 @@
       }
       drawFullBodyPortrait(ctx, portraitX, portraitFootY, portraitTargetH, W, H, theme, accent);
 
-      // 4. Info HUD Layer (Name, Statuses, Skills) & Outer Frame
+      // 4. Info HUD Layer (Name, Statuses, [Emoklore Resonance Emotions], Skills) & Outer Frame
+      const showEmoBox = hasResonanceEmotions();
+      const emoBoxH = state.ratio === '16:9' ? 74 : 80;
       let horizQuoteBox = null;
-      if (state.ratio === '4:5') {
+      if (theme.isCageHorror && state.ratio === '4:5') {
+        // Top full-width centered metal-blood title banner
+        const hdr = drawHeaderBlock(ctx, 74, 52, W - 148, theme, accent, 'center');
+        horizQuoteBox = hdr.horizQuoteBox;
+
+        // Bottom-left stacked Status iron plate, optional Resonance Emotions, & Barbed-Wire Fence Skills box
+        const leftX = 58;
+        const leftW = 505;
+        const statusY = showEmoBox ? (H - 655) : (H - 585);
+        const statusH = showEmoBox ? 130 : 138;
+        drawStatusHUD(ctx, leftX, statusY, leftW, statusH, theme, accent);
+
+        let nextHudY = statusY + statusH + (showEmoBox ? 14 : 24);
+        if (showEmoBox) {
+          drawResonanceEmotionsHUD(ctx, leftX, nextHudY, leftW, emoBoxH, theme, accent);
+          nextHudY += emoBoxH + 20;
+        }
+        const skillsH = H - nextHudY - 58;
+        drawSkillsHUD(ctx, leftX, nextHudY, leftW, skillsH, theme, accent);
+      } else if (theme.isCageHorror) {
+        // Flipped LEFT-side HUD for 16:9 & 1:1
+        const hudX = 58;
+        const hudW = Math.round(W * 0.47);
+        const hdr = drawHeaderBlock(ctx, hudX, 56, hudW, theme, accent, 'left');
+        horizQuoteBox = hdr.horizQuoteBox;
+
+        const statusY = Math.max(255, hdr.nextY + 14);
+        const statusH = state.ratio === '16:9' ? (showEmoBox ? 128 : 148) : (showEmoBox ? 142 : 158);
+        drawStatusHUD(ctx, hudX, statusY, hudW, statusH, theme, accent);
+
+        let nextHudY = statusY + statusH + (showEmoBox ? 14 : 18);
+        if (showEmoBox) {
+          drawResonanceEmotionsHUD(ctx, hudX, nextHudY, hudW, emoBoxH, theme, accent);
+          nextHudY += emoBoxH + 18;
+        }
+        const skillsH = H - nextHudY - 56;
+        drawSkillsHUD(ctx, hudX, nextHudY, hudW, skillsH, theme, accent);
+      } else if (state.ratio === '4:5') {
         const hudX = 528;
         const hudW = W - hudX - 44;
         const hdr = drawHeaderBlock(ctx, hudX, 64, hudW, theme, accent, 'left');
         horizQuoteBox = hdr.horizQuoteBox;
 
         const statusY = Math.max(290, hdr.nextY + 24);
-        const statusH = 164;
+        const statusH = showEmoBox ? 148 : 164;
         drawStatusHUD(ctx, hudX, statusY, hudW, statusH, theme, accent);
 
-        const skillsY = statusY + statusH + 24;
-        const skillsH = H - skillsY - 56;
-        drawSkillsHUD(ctx, hudX, skillsY, hudW, skillsH, theme, accent);
+        let nextHudY = statusY + statusH + (showEmoBox ? 16 : 24);
+        if (showEmoBox) {
+          drawResonanceEmotionsHUD(ctx, hudX, nextHudY, hudW, emoBoxH, theme, accent);
+          nextHudY += emoBoxH + 18;
+        }
+        const skillsH = H - nextHudY - 56;
+        drawSkillsHUD(ctx, hudX, nextHudY, hudW, skillsH, theme, accent);
       } else if (state.ratio === '16:9') {
         const infoX = 810;
         const infoW = W - infoX - 54;
@@ -3278,12 +4101,16 @@
         horizQuoteBox = hdr.horizQuoteBox;
 
         const statusY = Math.max(255, hdr.nextY + 14);
-        const statusH = 140;
+        const statusH = showEmoBox ? 124 : 140;
         drawStatusHUD(ctx, infoX, statusY, infoW, statusH, theme, accent);
 
-        const skillsY = statusY + statusH + 22;
-        const skillsH = H - skillsY - 52;
-        drawSkillsHUD(ctx, infoX, skillsY, infoW, skillsH, theme, accent);
+        let nextHudY = statusY + statusH + (showEmoBox ? 12 : 22);
+        if (showEmoBox) {
+          drawResonanceEmotionsHUD(ctx, infoX, nextHudY, infoW, emoBoxH, theme, accent);
+          nextHudY += emoBoxH + 14;
+        }
+        const skillsH = H - nextHudY - 52;
+        drawSkillsHUD(ctx, infoX, nextHudY, infoW, skillsH, theme, accent);
       } else {
         const hudX = 635;
         const hudW = W - hudX - 48;
@@ -3291,23 +4118,29 @@
         horizQuoteBox = hdr.horizQuoteBox;
 
         const statusY = Math.max(280, hdr.nextY + 18);
-        const statusH = 158;
+        const statusH = showEmoBox ? 142 : 158;
         drawStatusHUD(ctx, hudX, statusY, hudW, statusH, theme, accent);
 
-        const skillsY = statusY + statusH + 22;
-        const skillsH = H - skillsY - 48;
-        drawSkillsHUD(ctx, hudX, skillsY, hudW, skillsH, theme, accent);
+        let nextHudY = statusY + statusH + (showEmoBox ? 14 : 22);
+        if (showEmoBox) {
+          drawResonanceEmotionsHUD(ctx, hudX, nextHudY, hudW, emoBoxH, theme, accent);
+          nextHudY += emoBoxH + 16;
+        }
+        const skillsH = H - nextHudY - 48;
+        drawSkillsHUD(ctx, hudX, nextHudY, hudW, skillsH, theme, accent);
       }
 
-      // Outer Poster Frame & Corner Brackets
-      ctx.save();
-      const fPad = 20;
-      drawRoundRect(ctx, fPad, fPad, W - fPad * 2, H - fPad * 2, 16);
-      ctx.strokeStyle = hexToRgba(accent, 0.25);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      drawCornerBrackets(ctx, fPad + 8, fPad + 8, W - (fPad + 8) * 2, H - (fPad + 8) * 2, 24, hexToRgba(accent, 0.72), 2);
-      ctx.restore();
+      // Outer Poster Frame & Corner Brackets (skipped for Cage Horror which uses barbed-wire fence frame)
+      if (!theme.isCageHorror) {
+        ctx.save();
+        const fPad = 20;
+        drawRoundRect(ctx, fPad, fPad, W - fPad * 2, H - fPad * 2, 16);
+        ctx.strokeStyle = hexToRgba(accent, 0.25);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        drawCornerBrackets(ctx, fPad + 8, fPad + 8, W - (fPad + 8) * 2, H - (fPad + 8) * 2, 24, hexToRgba(accent, 0.72), 2);
+        ctx.restore();
+      }
 
       // 5. Topmost Layer: Radar Chart & Quote (frontmost above Portrait and Background)
       if (state.radarLayer !== 'back') {
@@ -3318,6 +4151,476 @@
       } else if (horizQuoteBox) {
         drawHorizontalQuote(ctx, horizQuoteBox, theme, accent);
       }
+
+      if (theme.isCageHorror) {
+        drawCageHorrorOverlay(ctx, W, H, theme, accent);
+      } else if (theme.isHorror) {
+        drawHorrorOverlay(ctx, W, H, theme, accent);
+      } else if (theme.isPop) {
+        drawPopOverlay(ctx, W, H, theme, accent);
+      }
+    }
+
+    function drawMetalBloodText(c, text, x, y, fontSize, align, animT, dripScale = 1.0) {
+      c.save();
+      c.textAlign = align;
+      c.textBaseline = 'top';
+      c.lineJoin = 'round';
+
+      const metrics = c.measureText(text);
+      const textW = Math.max(40, metrics.width);
+      let leftX = x;
+      if (align === 'center') leftX = x - textW / 2;
+      else if (align === 'right') leftX = x - textW;
+
+      // 1) Heavy forged-iron drop shadow & dark crimson outer aura
+      c.shadowColor = 'rgba(153, 27, 27, 0.85)';
+      c.shadowBlur = 20;
+      c.fillStyle = '#090304';
+      c.fillText(text, x + 4, y + 6);
+      c.shadowBlur = 0;
+
+      // 2) Rusted iron / dried-blood outline bevel
+      c.lineWidth = Math.max(5, fontSize * 0.11);
+      c.strokeStyle = '#1c0608';
+      c.strokeText(text, x, y);
+      c.lineWidth = Math.max(2.5, fontSize * 0.045);
+      c.strokeStyle = '#991b1b';
+      c.strokeText(text, x, y);
+
+      // 3) Brushed cold-steel metallic vertical gradient fill
+      const metalGrad = c.createLinearGradient(0, y, 0, y + fontSize * 1.05);
+      metalGrad.addColorStop(0.0, '#f8fafc');
+      metalGrad.addColorStop(0.24, '#cbd5e1');
+      metalGrad.addColorStop(0.48, '#475569');
+      metalGrad.addColorStop(0.56, '#e2e8f0');
+      metalGrad.addColorStop(0.76, '#64748b');
+      metalGrad.addColorStop(0.88, '#991b1b');
+      metalGrad.addColorStop(1.0, '#450a0a');
+      c.fillStyle = metalGrad;
+      c.fillText(text, x, y);
+
+      // 4) Crimson blood drips hanging from the letters!
+      if (dripScale <= 0) { c.restore(); return; }
+      const dripGrow = (animT !== null ? clamp01((animT - 0.55) / 1.4) : 1.0) * dripScale;
+      const dripCount = Math.max(dripScale < 0.6 ? 2 : 5, Math.min(14, Math.floor(textW / 42)));
+      for (let i = 0; i < dripCount; i++) {
+        const frac = (i + 0.5) / dripCount;
+        const seed = Math.sin(i * 12.9898 + text.length * 4.1414) * 43758.5453;
+        const r01 = seed - Math.floor(seed);
+        const dx = leftX + textW * (0.06 + frac * 0.88);
+        const startY = y + fontSize * (0.76 + (i % 2) * 0.06);
+        const dripLen = (14 + r01 * 34) * dripGrow;
+        const dripR = (2.2 + r01 * 2.6) * Math.max(0.55, dripScale);
+        if (dripLen < 3) continue;
+
+        const dGrad = c.createLinearGradient(dx, startY, dx, startY + dripLen);
+        dGrad.addColorStop(0, 'rgba(127, 29, 29, 0.92)');
+        dGrad.addColorStop(0.65, 'rgba(185, 28, 28, 0.95)');
+        dGrad.addColorStop(1, 'rgba(220, 38, 38, 0.98)');
+        c.fillStyle = dGrad;
+
+        c.beginPath();
+        c.moveTo(dx - dripR * 0.55, startY);
+        c.lineTo(dx + dripR * 0.55, startY);
+        c.lineTo(dx + dripR * 0.35, startY + dripLen);
+        c.lineTo(dx - dripR * 0.35, startY + dripLen);
+        c.closePath();
+        c.fill();
+
+        c.beginPath();
+        c.arc(dx, startY + dripLen, dripR, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = 'rgba(255, 220, 220, 0.55)';
+        c.beginPath();
+        c.arc(dx - dripR * 0.3, startY + dripLen - dripR * 0.25, dripR * 0.28, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    }
+
+    function drawIronPlateBox(c, x, y, w, h, hasTopBlood) {
+      c.save();
+      const plateGrad = c.createLinearGradient(x, y, x, y + h);
+      plateGrad.addColorStop(0, 'rgba(22, 18, 20, 0.92)');
+      plateGrad.addColorStop(0.5, 'rgba(12, 9, 11, 0.90)');
+      plateGrad.addColorStop(1, 'rgba(24, 10, 12, 0.94)');
+      c.fillStyle = plateGrad;
+      c.fillRect(x, y, w, h);
+
+      c.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      c.lineWidth = 1;
+      for (let sy = y + 6; sy < y + h; sy += 8) {
+        c.beginPath();
+        c.moveTo(x + 4, sy);
+        c.lineTo(x + w - 4, sy);
+        c.stroke();
+      }
+
+      const stain = c.createRadialGradient(x + w - 18, y + (hasTopBlood ? 12 : h - 14), 4, x + w - 18, y + (hasTopBlood ? 12 : h - 14), 95);
+      stain.addColorStop(0, 'rgba(153, 27, 27, 0.42)');
+      stain.addColorStop(1, 'rgba(153, 27, 27, 0)');
+      c.fillStyle = stain;
+      c.fillRect(x, y, w, h);
+
+      c.strokeStyle = 'rgba(148, 163, 184, 0.52)';
+      c.lineWidth = 2;
+      c.strokeRect(x, y, w, h);
+      c.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+      c.lineWidth = 1;
+      c.strokeRect(x + 4, y + 4, w - 8, h - 8);
+
+      [[x + 11, y + 11], [x + w - 11, y + 11], [x + 11, y + h - 11], [x + w - 11, y + h - 11]].forEach(([rx, ry]) => {
+        c.beginPath();
+        c.arc(rx, ry, 3.2, 0, Math.PI * 2);
+        c.fillStyle = '#94a3b8';
+        c.fill();
+        c.strokeStyle = '#1e293b';
+        c.lineWidth = 1;
+        c.stroke();
+      });
+      c.restore();
+    }
+
+    function drawBarbedWireFenceBox(c, x, y, w, h) {
+      c.save();
+      // 1) Dark rusted prison-cage interior backdrop
+      const bgGrad = c.createLinearGradient(x, y, x, y + h);
+      bgGrad.addColorStop(0, 'rgba(18, 12, 14, 0.94)');
+      bgGrad.addColorStop(0.55, 'rgba(10, 7, 9, 0.92)');
+      bgGrad.addColorStop(1, 'rgba(26, 8, 10, 0.95)');
+      c.fillStyle = bgGrad;
+      c.fillRect(x, y, w, h);
+
+      // 2) Clipped interior fence bars + faint chain-link diamond wire mesh + bloodstains
+      c.save();
+      c.beginPath();
+      c.rect(x, y, w, h);
+      c.clip();
+
+      // Subtle vertical rusted iron fence bars behind the skills
+      for (let bx = x + 38; bx < x + w - 20; bx += 54) {
+        c.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        c.fillRect(bx + 3, y, 5, h);
+        const barG = c.createLinearGradient(bx, 0, bx + 5, 0);
+        barG.addColorStop(0, 'rgba(148, 163, 184, 0.14)');
+        barG.addColorStop(0.5, 'rgba(63, 63, 70, 0.12)');
+        barG.addColorStop(1, 'rgba(153, 27, 27, 0.12)');
+        c.fillStyle = barG;
+        c.fillRect(bx, y, 5, h);
+      }
+
+      // Faint diagonal chain-link diamond mesh
+      c.strokeStyle = 'rgba(148, 163, 184, 0.055)';
+      c.lineWidth = 1;
+      const step = 30;
+      for (let d = -h; d < w + h; d += step) {
+        c.beginPath();
+        c.moveTo(x + d, y);
+        c.lineTo(x + d + h, y + h);
+        c.stroke();
+        c.beginPath();
+        c.moveTo(x + d, y + h);
+        c.lineTo(x + d + h, y);
+        c.stroke();
+      }
+
+      // Dried bloodstains inside corners
+      const stain1 = c.createRadialGradient(x + w - 24, y + 20, 6, x + w - 24, y + 20, 120);
+      stain1.addColorStop(0, 'rgba(153, 27, 27, 0.40)');
+      stain1.addColorStop(1, 'rgba(153, 27, 27, 0)');
+      c.fillStyle = stain1;
+      c.fillRect(x, y, w, h);
+
+      const stain2 = c.createRadialGradient(x + 36, y + h - 18, 6, x + 36, y + h - 18, 110);
+      stain2.addColorStop(0, 'rgba(127, 29, 29, 0.36)');
+      stain2.addColorStop(1, 'rgba(127, 29, 29, 0)');
+      c.fillStyle = stain2;
+      c.fillRect(x, y, w, h);
+      c.restore();
+
+      // 3) Inner rusted steel rail
+      c.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+      c.lineWidth = 1.6;
+      c.strokeRect(x + 4, y + 4, w - 8, h - 8);
+
+      // 4) Heavy bolted iron fence posts at corners & mid-points
+      const postPts = [
+        [x, y], [x + w, y], [x, y + h], [x + w, y + h],
+        [x + w * 0.5, y], [x + w * 0.5, y + h]
+      ];
+      postPts.forEach(([px, py]) => {
+        c.fillStyle = '#18181b';
+        c.strokeStyle = '#94a3b8';
+        c.lineWidth = 1.6;
+        c.fillRect(px - 6, py - 6, 12, 12);
+        c.strokeRect(px - 6, py - 6, 12, 12);
+        c.beginPath();
+        c.arc(px, py, 2.2, 0, Math.PI * 2);
+        c.fillStyle = '#dc2626';
+        c.fill();
+      });
+
+      // 5) Barbed-wire fence strands wrapping all 4 edges of the skills box + upper barbed-wire crest
+      drawBarbedWireStrand(c, x, y, x + w, y, 48);
+      drawBarbedWireStrand(c, x, y - 9, x + w, y - 9, 58);
+      drawBarbedWireStrand(c, x, y + h, x + w, y + h, 48);
+      drawBarbedWireStrand(c, x, y, x, y + h, 48);
+      drawBarbedWireStrand(c, x + w, y, x + w, y + h, 48);
+
+      // 6) Dripping blood droplets hanging off the top & bottom barbed-wire edges
+      const drips = [
+        [x + w * 0.16, y + 2, 15, 2.5],
+        [x + w * 0.42, y + 2, 22, 3.0],
+        [x + w * 0.78, y + 2, 18, 2.7],
+        [x + w * 0.28, y + h + 2, 16, 2.6],
+        [x + w * 0.67, y + h + 2, 24, 3.1]
+      ];
+      drips.forEach(([dx, dy, dlen, dr]) => {
+        const dg = c.createLinearGradient(dx, dy, dx, dy + dlen);
+        dg.addColorStop(0, 'rgba(127, 29, 29, 0.92)');
+        dg.addColorStop(1, 'rgba(220, 38, 38, 0.96)');
+        c.fillStyle = dg;
+        c.beginPath();
+        c.moveTo(dx - dr * 0.5, dy);
+        c.lineTo(dx + dr * 0.5, dy);
+        c.lineTo(dx + dr * 0.3, dy + dlen);
+        c.lineTo(dx - dr * 0.3, dy + dlen);
+        c.closePath();
+        c.fill();
+        c.beginPath();
+        c.arc(dx, dy + dlen, dr, 0, Math.PI * 2);
+        c.fill();
+      });
+      c.restore();
+    }
+
+    function drawBarbedWireStrand(c, x1, y1, x2, y2, barbStep = 74) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 10) return;
+      const ang = Math.atan2(dy, dx);
+
+      c.save();
+      c.translate(x1, y1);
+      c.rotate(ang);
+
+      for (let strand = 0; strand < 2; strand++) {
+        c.beginPath();
+        for (let px = 0; px <= len; px += 6) {
+          const wy = Math.sin(px * 0.085 + strand * Math.PI) * 3.2;
+          if (px === 0) c.moveTo(px, wy);
+          else c.lineTo(px, wy);
+        }
+        c.strokeStyle = strand === 0 ? '#94a3b8' : '#3f3f46';
+        c.lineWidth = strand === 0 ? 2.6 : 2.2;
+        c.stroke();
+      }
+
+      for (let bx = barbStep * 0.6; bx < len - 24; bx += barbStep) {
+        c.save();
+        c.translate(bx, 0);
+        c.strokeStyle = '#cbd5e1';
+        c.lineWidth = 2.4;
+        for (let k = -4; k <= 4; k += 4) {
+          c.beginPath();
+          c.moveTo(k - 1.5, -5);
+          c.lineTo(k + 1.5, 5);
+          c.stroke();
+        }
+        const spikes = [[-11, -13], [11, -12], [-10, 12], [12, 13]];
+        spikes.forEach(([sx, sy], sIdx) => {
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.lineTo(sx, sy);
+          c.strokeStyle = (Math.floor(bx / barbStep) + sIdx) % 3 === 0 ? '#dc2626' : '#e2e8f0';
+          c.lineWidth = 1.9;
+          c.stroke();
+        });
+        c.restore();
+      }
+      c.restore();
+    }
+
+    function drawCageHorrorOverlay(c, W, H, theme, accent) {
+      c.save();
+      const m = 22;
+
+      c.fillStyle = '#18181b';
+      c.strokeStyle = '#64748b';
+      c.lineWidth = 1.5;
+      [[m - 6, m - 6], [W - m - 6, m - 6], [m - 6, H - m - 6], [W - m - 6, H - m - 6]].forEach(([px, py]) => {
+        c.fillRect(px, py, 12, 12);
+        c.strokeRect(px, py, 12, 12);
+      });
+
+      drawBarbedWireStrand(c, m, m, W - m, m, 76);
+      drawBarbedWireStrand(c, m, H - m, W - m, H - m, 76);
+      drawBarbedWireStrand(c, m, m, m, H - m, 76);
+      drawBarbedWireStrand(c, W - m, m, W - m, H - m, 76);
+
+      drawBarbedWireStrand(c, m, m + 95, m + 95, m, 52);
+      drawBarbedWireStrand(c, W - m - 95, m, W - m, m + 95, 52);
+      drawBarbedWireStrand(c, m, H - m - 95, m + 95, H - m, 52);
+      drawBarbedWireStrand(c, W - m - 95, H - m, W - m, H - m - 95, 52);
+
+      const spatters = [
+        [92, 42, 4.5], [104, 48, 2.2], [W - 115, 38, 5.2], [W - 96, 52, 2.8],
+        [W * 0.34, 34, 3.6], [W * 0.68, 36, 4.0], [74, H - 46, 4.2], [W - 88, H - 44, 5.0]
+      ];
+      spatters.forEach(([sx, sy, sr]) => {
+        c.beginPath();
+        c.arc(sx, sy, sr, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(185, 28, 28, 0.72)';
+        c.fill();
+      });
+
+      c.restore();
+    }
+
+    function drawSparkleStar(c, cx, cy, r, color) {
+      c.save();
+      c.translate(cx, cy);
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (Math.PI / 4) * i;
+        const rad = i % 2 === 0 ? r : r * 0.28;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.closePath();
+      c.fillStyle = color;
+      c.fill();
+      c.restore();
+    }
+
+    function drawPopOverlay(c, W, H, theme, accent) {
+      c.save();
+      // Crisp white + candy rounded outer border
+      const pad = 16;
+      drawRoundRect(c, pad, pad, W - pad * 2, H - pad * 2, 24);
+      c.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      c.lineWidth = 4;
+      c.stroke();
+
+      // Twinkling 4-point sparkles in corners
+      const t = animElapsed !== null ? animElapsed : 1.0;
+      const stars = [
+        { x: 52, y: 54, r: 15, col: '#fbbf24', phase: 0 },
+        { x: 84, y: 40, r: 8, col: '#ff4d8d', phase: 1.2 },
+        { x: W - 54, y: H - 52, r: 16, col: '#38bdf8', phase: 2.1 },
+        { x: W - 86, y: H - 38, r: 9, col: '#fbbf24', phase: 0.7 },
+        { x: 56, y: H - 56, r: 12, col: '#ff4d8d', phase: 1.7 }
+      ];
+      stars.forEach(s => {
+        const twinkle = animElapsed !== null ? (0.72 + 0.35 * Math.sin(t * 5.5 + s.phase)) : 1.0;
+        drawSparkleStar(c, s.x, s.y, s.r * twinkle, s.col);
+      });
+
+      // Top-right glossy TRAINING CARD ribbon pill
+      const pillW = 168, pillH = 28;
+      const px = W - pad - pillW - 14;
+      const py = pad + 10;
+      drawRoundRect(c, px, py + 3, pillW, pillH, 14);
+      c.fillStyle = 'rgba(255, 77, 141, 0.28)';
+      c.fill();
+      drawRoundRect(c, px, py, pillW, pillH, 14);
+      const pillGrad = c.createLinearGradient(px, py, px + pillW, py);
+      pillGrad.addColorStop(0, '#ff4d8d');
+      pillGrad.addColorStop(1, '#fb923c');
+      c.fillStyle = pillGrad;
+      c.fill();
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 2;
+      c.stroke();
+      c.fillStyle = '#ffffff';
+      c.font = '900 13px "Inter", "Noto Sans JP", sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('★ TRAINING PROFILE', px + pillW / 2, py + pillH / 2 + 0.5);
+      c.restore();
+    }
+
+    function drawHorrorOverlay(c, W, H, theme, accent) {
+      c.save();
+
+      // 1) Crisp subtle CRT / VHS scanlines
+      c.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      for (let sy = 0; sy < H; sy += 4) {
+        c.fillRect(0, sy, W, 1.5);
+      }
+
+      // 2) Subtle analog VHS tracking glitch band (moves smoothly in animation)
+      const tSec = animElapsed !== null ? animElapsed : 1.7;
+      const glitchY = ((tSec * 190) % (H + 160)) - 80;
+      const glitchGrad = c.createLinearGradient(0, glitchY - 22, 0, glitchY + 22);
+      glitchGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      glitchGrad.addColorStop(0.5, 'rgba(220, 38, 38, 0.08)');
+      glitchGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = glitchGrad;
+      c.fillRect(0, glitchY - 22, W, 44);
+
+      // 3) Deterministic film dust / noise speckles
+      const seedStep = animElapsed !== null ? Math.floor(animElapsed * 15) : 7;
+      for (let i = 0; i < 65; i++) {
+        const nx = ((i * 7919 + seedStep * 104729) % W);
+        const ny = ((i * 6271 + seedStep * 32749) % H);
+        const sz = (i % 4 === 0) ? 2.2 : 1.3;
+        c.fillStyle = i % 7 === 0 ? 'rgba(220, 38, 38, 0.22)' : 'rgba(235, 232, 220, 0.12)';
+        c.fillRect(nx, ny, sz, sz);
+      }
+
+      // 4) Camcorder Viewfinder Brackets
+      const pad = 28;
+      drawCornerBrackets(c, pad, pad, W - pad * 2, H - pad * 2, 34, 'rgba(231, 228, 220, 0.72)', 3);
+
+      // 5) Top-left ● REC indicator + CAM-04
+      const recOn = animElapsed === null ? true : (Math.floor(animElapsed * 2.2) % 2 === 0);
+      c.font = '800 20px "JetBrains Mono", monospace';
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      if (recOn) {
+        c.beginPath();
+        c.arc(pad + 22, pad + 24, 7.5, 0, Math.PI * 2);
+        c.fillStyle = '#ef4444';
+        c.shadowColor = 'rgba(239, 68, 68, 0.95)';
+        c.shadowBlur = 12;
+        c.fill();
+        c.shadowBlur = 0;
+      }
+      c.fillStyle = 'rgba(241, 238, 230, 0.9)';
+      c.fillText('REC', pad + 38, pad + 25);
+
+      // Top-right Tape Timecode (live ticking in animation!)
+      const secTotal = Math.floor(tSec);
+      const secStr = String(14 + secTotal).padStart(2, '0');
+      const frameStr = String(Math.floor((tSec % 1) * 30)).padStart(2, '0');
+      c.textAlign = 'right';
+      c.font = '700 17px "JetBrains Mono", monospace';
+      c.fillStyle = 'rgba(231, 228, 220, 0.78)';
+      c.fillText(`CAM-04 // 02:14:${secStr}:${frameStr}`, W - pad - 14, pad + 25);
+
+      // 6) Bottom-left PLAY ▸ SP + Battery indicator
+      c.textAlign = 'left';
+      c.font = '700 16px "JetBrains Mono", monospace';
+      c.fillStyle = 'rgba(231, 228, 220, 0.72)';
+      c.fillText('PLAY ▸  SP', pad + 14, H - pad - 20);
+
+      // Battery icon on bottom-right
+      const bx = W - pad - 54;
+      const by = H - pad - 29;
+      c.strokeStyle = 'rgba(231, 228, 220, 0.7)';
+      c.lineWidth = 2;
+      c.strokeRect(bx, by, 34, 16);
+      c.fillStyle = 'rgba(231, 228, 220, 0.7)';
+      c.fillRect(bx + 34, by + 4, 4, 8);
+      c.fillStyle = '#ef4444';
+      c.fillRect(bx + 3, by + 3, 9, 10);
+
+      c.restore();
     }
 
     // ==================== UI & EVENT HANDLERS ====================
@@ -3341,10 +4644,15 @@
       state.accent = THEMES[themeKey].accent;
       inputAccent.value = state.accent;
       accentHex.textContent = state.accent;
-      if (themeKey === 'bizarre' || themeKey === 'cyber') {
+      if (themeKey === 'bizarre' || themeKey === 'cyber' || themeKey === 'pop') {
         state.fontStyle = 'sans';
         selectFont.value = 'sans';
-      } else if (themeKey === 'parchment' || themeKey === 'crimson' || themeKey === 'noir') {
+      }
+      if (themeKey === 'pop' && state.radarOpacity < 96) {
+        state.radarOpacity = 98;
+        rangeRadarOpacity.value = '98';
+        valRadarOpacity.textContent = '98%';
+      } else if (themeKey === 'hellgate' || themeKey === 'horror' || themeKey === 'parchment' || themeKey === 'crimson' || themeKey === 'noir') {
         state.fontStyle = 'serif';
         selectFont.value = 'serif';
       }
@@ -3467,6 +4775,19 @@
         jsonInput.select();
       }
     });
+    jsonInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        const raw = jsonInput.value.trim();
+        if (!raw || raw === JSON_GUIDE_TEXT || !raw.startsWith('{')) return;
+        try {
+          const probe = JSON.parse(raw);
+          const d = probe && (probe.data || probe);
+          if (d && typeof d === 'object' && (d.name || d.params || d.commands || d.status)) {
+            parseCocofoliaJson(raw, false);
+          }
+        } catch (_) {}
+      }, 20);
+    });
 
     document.getElementById('btnParseJson').addEventListener('click', () => {
       const raw = jsonInput.value.trim();
@@ -3489,6 +4810,18 @@
     inputFurigana.addEventListener('input', () => { state.furigana = inputFurigana.value; renderCard(); });
     inputTitle.addEventListener('input', () => { state.title = inputTitle.value; renderCard(); });
     inputSubTag.addEventListener('input', () => { state.subTag = inputSubTag.value; renderCard(); });
+    [
+      [inputEmoOmote, 'omote'],
+      [inputEmoUra, 'ura'],
+      [inputEmoRoots, 'roots']
+    ].forEach(([el, key]) => {
+      if (!el) return;
+      el.addEventListener('input', () => {
+        if (!state.resonanceEmotions) state.resonanceEmotions = { omote: '', ura: '', roots: '' };
+        state.resonanceEmotions[key] = el.value;
+        renderCard();
+      });
+    });
     inputQuote.addEventListener('input', () => { state.quote = inputQuote.value; renderCard(); });
     chkQuoteAutoWrap.addEventListener('change', () => { state.quoteAutoWrap = chkQuoteAutoWrap.checked; renderCard(); });
     document.querySelectorAll('.quote-dir-btn').forEach(btn => {
@@ -4032,12 +5365,14 @@
     rangeBgZoom.addEventListener('input', () => { state.bgZoom = Number(rangeBgZoom.value); valBgZoom.textContent = `${state.bgZoom}%`; renderCard(); });
     chkBgTint.addEventListener('change', () => { state.bgTint = chkBgTint.checked; renderCard(); });
 
+    // Bind System Switcher (Basic tab buttons + Radar tab select)
+    document.querySelectorAll('.system-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchGameSystem(btn.dataset.system, true));
+    });
+
     // Bind Radar & Skills
     selectEdition.addEventListener('change', () => {
-      state.edition = Number(selectEdition.value);
-      state.radarMax = state.edition === 7 ? 100 : 20;
-      editionBadge.textContent = state.edition === 7 ? 'CoC 7版' : 'CoC 6版';
-      renderCard();
+      switchGameSystem(selectEdition.value, true);
     });
     selectRadarStyle.addEventListener('change', () => { state.radarStyle = selectRadarStyle.value; renderCard(); });
     selectRadarLayer.addEventListener('change', () => { state.radarLayer = selectRadarLayer.value; renderCard(); });
@@ -4058,7 +5393,11 @@
       renderSkillList(); renderCard();
     });
     document.getElementById('btnSkillOver50').addEventListener('click', () => {
-      state.skills.forEach(s => { s.selected = s.value >= 50; });
+      if (getGameSystem() === 'emoklore') {
+        state.skills.forEach(s => { s.selected = !s.isBase; });
+      } else {
+        state.skills.forEach(s => { s.selected = s.value >= 50; });
+      }
       renderSkillList(); renderCard();
     });
     document.getElementById('btnSkillClear').addEventListener('click', () => {
